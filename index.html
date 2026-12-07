@@ -2,21 +2,30 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>APEX GARAGE 3D - Simulator Kustomisasi Mobil & Motor</title>
-    <!-- Tailwind CSS untuk UI Modern & Responsif -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SANO GARAGE 67 — 3D Automotive Custom & Drive Simulator</title>
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Three.js & OrbitControls via CDN -->
+    <!-- Three.js & OrbitControls -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-    <!-- Font Inter & Orbitron -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@600;700;900&display=swap" rel="stylesheet">
+    <!-- Google Fonts: Orbitron & Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
+        :root {
+            --accent-primary: #ff5500;
+            --accent-cyan: #00f0ff;
+            --bg-dark: #07090e;
+        }
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
         body {
             margin: 0;
             overflow: hidden;
-            font-family: 'Inter', sans-serif;
-            background-color: #090a0f;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-dark);
             color: #f8fafc;
             user-select: none;
             -webkit-user-select: none;
@@ -31,36 +40,72 @@
             height: 100vh;
             z-index: 1;
         }
-        /* Custom Scrollbar untuk Panel Kustomisasi */
+
+        /* Glassmorphism & Cyber Motorsport Panels */
+        .cyber-glass {
+            background: linear-gradient(145deg, rgba(14, 19, 31, 0.86), rgba(8, 11, 19, 0.92));
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+        .cyber-card-active {
+            background: linear-gradient(135deg, rgba(255, 85, 0, 0.22), rgba(0, 240, 255, 0.12));
+            border-color: #ff5500 !important;
+            box-shadow: 0 0 20px rgba(255, 85, 0, 0.25);
+        }
+        .skew-badge {
+            transform: skewX(-12deg);
+        }
+        .unskew {
+            transform: skewX(12deg);
+        }
+
+        /* Custom Scrollbar */
         ::-webkit-scrollbar {
-            width: 5px;
-            height: 5px;
+            width: 4px;
+            height: 4px;
         }
         ::-webkit-scrollbar-track {
-            background: rgba(15, 23, 42, 0.6);
+            background: rgba(15, 23, 42, 0.4);
         }
         ::-webkit-scrollbar-thumb {
-            background: rgba(56, 189, 248, 0.5);
+            background: linear-gradient(180deg, #ff5500, #00f0ff);
             border-radius: 9999px;
         }
-        .glass-panel {
-            background: rgba(13, 18, 30, 0.78);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.55);
+
+        /* Loading Screen Animations */
+        @keyframes pulseGlow {
+            0%, 100% { filter: drop-shadow(0 0 12px rgba(255, 85, 0, 0.75)); }
+            50% { filter: drop-shadow(0 0 28px rgba(0, 240, 255, 0.9)); }
         }
-        .btn-glow {
-            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        @keyframes scanline {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100vh); }
         }
-        .btn-glow:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 0 18px rgba(14, 165, 233, 0.45);
+        .logo-glow {
+            animation: pulseGlow 2.4s infinite ease-in-out;
         }
-        .btn-glow:active {
-            transform: scale(0.97);
+        .scanline-bar {
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(0, 240, 255, 0.45), transparent);
+            animation: scanline 3.5s linear infinite;
+            pointer-events: none;
         }
-        /* Touch Controls untuk Mobile di Mode Test Drive */
+
+        /* Interactive Button Micro-animations */
+        .btn-action {
+            transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .btn-action:hover {
+            transform: translateY(-2px);
+        }
+        .btn-action:active {
+            transform: scale(0.96);
+        }
         .touch-btn {
             touch-action: manipulation;
         }
@@ -68,433 +113,781 @@
 </head>
 <body>
 
-    <!-- Canvas 3D Utama -->
+    <!-- ===================================================================== -->
+    <!-- 1. ANIMATED LOADING SCREEN: SANO GARAGE 67                            -->
+    <!-- ===================================================================== -->
+    <div id="loading-screen" class="fixed inset-0 z-50 bg-[#05070b] flex flex-col items-center justify-center p-6 transition-opacity duration-700">
+        <div class="scanline-bar"></div>
+        <!-- Carbon Grid Pattern Background -->
+        <div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(#334155 1px, transparent 1px); background-size: 24px 24px;"></div>
+
+        <div class="relative z-10 flex flex-col items-center max-w-md w-full text-center">
+            <!-- Emblem SVG Sano Garage 67 -->
+            <div class="logo-glow mb-5">
+                <svg width="110" height="110" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <polygon points="60,6 110,34 110,86 60,114 10,86 10,34" stroke="url(#grad1)" stroke-width="4" fill="rgba(12,17,29,0.9)"/>
+                    <polygon points="60,16 100,39 100,81 60,104 20,81 20,39" stroke="rgba(0,240,255,0.35)" stroke-width="1.5" fill="none"/>
+                    <text x="60" y="67" text-anchor="middle" fill="#ffffff" font-family="Orbitron, sans-serif" font-weight="900" font-size="34" letter-spacing="-1">67</text>
+                    <path d="M34 82 L86 82" stroke="#ff5500" stroke-width="3" stroke-linecap="round"/>
+                    <defs>
+                        <linearGradient id="grad1" x1="10" y1="6" x2="110" y2="114" gradientUnits="userSpaceOnUse">
+                            <stop stop-color="#ff5500"/>
+                            <stop offset="1" stop-color="#00f0ff"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+            </div>
+
+            <div class="inline-block px-3 py-1 mb-2 rounded bg-orange-500/15 border border-orange-500/40 text-orange-400 font-racing text-[10px] tracking-[0.25em] uppercase">
+                NEXT-GEN 3D TUNING STUDIO
+            </div>
+            <h1 class="font-racing text-3xl sm:text-4xl font-black tracking-wider text-white mb-1">
+                SANO <span class="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-cyan-400">GARAGE 67</span>
+            </h1>
+            <p id="loading-status" class="text-xs text-slate-400 h-5 mb-6 font-medium">Memuat Shader PBR & Refleksi Studio...</p>
+
+            <!-- Tachometer Progress Bar -->
+            <div class="w-full bg-slate-900/90 border border-slate-700/70 rounded-full h-3 p-0.5 overflow-hidden shadow-inner mb-2">
+                <div id="loading-bar" class="h-full rounded-full bg-gradient-to-r from-orange-600 via-amber-400 to-cyan-400 transition-all duration-150" style="width: 0%"></div>
+            </div>
+            <div class="w-full flex justify-between text-[11px] font-racing text-slate-400">
+                <span>BUILD v2.0.67</span>
+                <span id="loading-percent" class="text-cyan-400 font-bold">0%</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 2. CANVAS 3D UTAMA                                                    -->
+    <!-- ===================================================================== -->
     <div id="canvas-container"></div>
 
-    <!-- Top Navigation Bar -->
-    <header class="fixed top-0 left-0 right-0 z-20 p-3 md:p-4 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
-        <!-- Brand & Pemilih Kendaraan -->
-        <div class="flex items-center gap-2 pointer-events-auto">
-            <div class="glass-panel px-3.5 py-2 rounded-xl flex items-center gap-2.5">
-                <div class="w-3 h-3 rounded-full bg-sky-400 animate-pulse shadow-[0_0_10px_#38bdf8]"></div>
+    <!-- ===================================================================== -->
+    <!-- 3. INTERACTIVE MAIN MENU OVERLAY                                      -->
+    <!-- ===================================================================== -->
+    <div id="main-menu" class="hidden fixed inset-0 z-30 flex flex-col justify-between p-5 sm:p-8 md:p-12 pointer-events-none bg-gradient-to-r from-[#06080f]/90 via-[#06080f]/45 to-transparent">
+        <!-- Top Header Menu -->
+        <div class="flex items-center justify-between pointer-events-auto">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-amber-600 flex items-center justify-center font-racing font-black text-white text-lg shadow-[0_0_20px_rgba(255,85,0,0.5)]">
+                    67
+                </div>
                 <div>
-                    <h1 class="font-racing text-sm md:text-base font-bold tracking-wider text-white">APEX <span class="text-sky-400">GARAGE 3D</span></h1>
-                    <p class="text-[10px] text-slate-400 hidden sm:block">PBR Realism & Custom Simulator</p>
+                    <h1 class="font-racing text-xl sm:text-2xl font-black tracking-wider text-white leading-none">
+                        SANO <span class="text-orange-500">GARAGE</span>
+                    </h1>
+                    <span class="text-[11px] text-cyan-400 font-semibold tracking-widest uppercase">PBR Custom & Track Simulator</span>
                 </div>
             </div>
 
-            <!-- Switcher Mobil / Motor -->
-            <div id="vehicle-switcher" class="glass-panel p-1 rounded-xl flex items-center gap-1">
-                <button id="btn-select-car" onclick="switchVehicle('car')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-sky-500 text-white shadow-lg">
-                    🏎️ Mobil Sport
+            <div class="flex items-center gap-2.5">
+                <button onclick="toggleAudioMute()" class="cyber-glass btn-action px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 text-slate-200 hover:border-cyan-400/50">
+                    <span id="menu-audio-icon">🔊</span>
+                    <span class="hidden sm:inline" id="menu-audio-text">Audio Aktif</span>
                 </button>
-                <button id="btn-select-bike" onclick="switchVehicle('bike')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white">
-                    🏍️ Motor Superbike
+                <button onclick="openInfoModal('changelog')" class="cyber-glass btn-action px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 text-amber-300 border-amber-500/30 hover:border-amber-400">
+                    <span>📋</span>
+                    <span>Changelogs v2.0</span>
                 </button>
             </div>
         </div>
 
-        <!-- Mode Switcher & Saran Pengembangan -->
+        <!-- Center-Left Hero Menu -->
+        <div class="max-w-lg my-auto pointer-events-auto space-y-6">
+            <div>
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-400/30 text-cyan-300 text-xs font-semibold mb-3">
+                    <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+                    GARAGE BAY 67 READY
+                </div>
+                <h2 class="font-racing text-3xl sm:text-5xl font-black text-white leading-tight tracking-tight">
+                    RAKIT MESIN <br/>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 via-amber-400 to-cyan-400">IMPIANMU.</span>
+                </h2>
+                <p class="text-slate-300 text-xs sm:text-sm mt-3 leading-relaxed">
+                    Modifikasi setiap detail Mobil Supercar & Motor Superbike dengan material serat karbon PBR, suspensi stance, knalpot titanium, serta suara mesin realistis.
+                </p>
+            </div>
+
+            <!-- Quick Vehicle Selector di Main Menu -->
+            <div class="cyber-glass p-2 rounded-2xl grid grid-cols-2 gap-2">
+                <button id="menu-card-car" onclick="selectVehicleFromMenu('car')" class="p-3 rounded-xl border border-orange-500 bg-orange-500/15 text-left transition-all">
+                    <div class="text-lg mb-0.5">🏎️</div>
+                    <div class="font-racing text-xs font-bold text-white">GT-R67 SUPERCAR</div>
+                    <div class="text-[10px] text-slate-300">Twin-Turbo V8 • AWD</div>
+                </button>
+                <button id="menu-card-bike" onclick="selectVehicleFromMenu('bike')" class="p-3 rounded-xl border border-slate-700/70 bg-slate-900/50 hover:bg-slate-800/70 text-left transition-all">
+                    <div class="text-lg mb-0.5">🏍️</div>
+                    <div class="font-racing text-xs font-bold text-white">SANO RR-67 BIKE</div>
+                    <div class="text-[10px] text-slate-400">1000cc Inline-4 • 14K RPM</div>
+                </button>
+            </div>
+
+            <!-- Primary CTA Buttons -->
+            <div class="flex flex-col sm:flex-row gap-3">
+                <button onclick="enterGarageFromMenu()" class="btn-action flex-1 py-4 px-6 rounded-2xl bg-gradient-to-r from-orange-600 to-amber-500 hover:from-orange-500 hover:to-amber-400 text-white font-racing font-bold text-sm tracking-wider shadow-[0_10px_30px_rgba(255,85,0,0.45)] flex items-center justify-center gap-2.5">
+                    <span>🔧</span>
+                    <span>MASUK GARASI</span>
+                </button>
+                <button onclick="enterDriveFromMenu()" class="btn-action py-4 px-6 rounded-2xl cyber-glass border-cyan-400/40 hover:border-cyan-400 text-cyan-300 font-racing font-bold text-sm tracking-wider flex items-center justify-center gap-2.5">
+                    <span>🏁</span>
+                    <span>TEST DRIVE</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Bottom Footer Menu -->
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 pointer-events-auto">
+            <span>© 2026 Sano Garage 67 Studio • WebGL PBR + Web Audio Synth</span>
+            <button onclick="openInfoModal('roadmap')" class="text-cyan-400 hover:text-cyan-300 underline font-semibold">
+                💡 Lihat Saran Pengembangan Berikutnya →
+            </button>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 4. TOP NAVIGATION BAR (SAAT DI GARASI ATAU TEST DRIVE)                 -->
+    <!-- ===================================================================== -->
+    <header id="gameplay-header" class="hidden fixed top-0 left-0 right-0 z-20 p-3 md:p-4 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+        <!-- Kiri: Tombol Menu & Switcher Mobil/Motor -->
         <div class="flex items-center gap-2 pointer-events-auto">
-            <button onclick="toggleRoadmapModal(true)" class="glass-panel btn-glow px-3 py-2 rounded-xl text-xs font-semibold text-amber-300 border-amber-400/30 flex items-center gap-1.5">
-                <span>💡</span>
-                <span class="hidden sm:inline">Saran Pengembangan</span>
-                <span class="sm:hidden">Saran</span>
+            <button onclick="returnToMainMenu()" class="cyber-glass btn-action px-3 py-2 rounded-xl text-xs font-bold text-slate-200 hover:border-orange-500/50 flex items-center gap-1.5" title="Kembali ke Main Menu">
+                <span>🏠</span>
+                <span class="hidden sm:inline">Menu</span>
             </button>
 
-            <button id="btn-toggle-mode" onclick="toggleGameMode()" class="btn-glow bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white px-4 py-2 rounded-xl text-xs md:text-sm font-bold shadow-lg flex items-center gap-2">
+            <div class="cyber-glass p-1 rounded-xl flex items-center gap-1">
+                <button id="btn-select-car" onclick="switchVehicle('car')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-orange-500 text-white shadow">
+                    🏎️ Mobil
+                </button>
+                <button id="btn-select-bike" onclick="switchVehicle('bike')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-300 hover:text-white">
+                    🏍️ Motor
+                </button>
+            </div>
+        </div>
+
+        <!-- Kanan: Audio, Changelogs/Saran & Tombol Test Drive -->
+        <div class="flex items-center gap-2 pointer-events-auto">
+            <button onclick="toggleAudioMute()" class="cyber-glass btn-action w-9 h-9 rounded-xl flex items-center justify-center text-sm" title="Mute / Unmute Suara">
+                <span id="hud-audio-icon">🔊</span>
+            </button>
+
+            <button onclick="openInfoModal('changelog')" class="cyber-glass btn-action px-3 py-2 rounded-xl text-xs font-semibold text-amber-300 border-amber-400/30 flex items-center gap-1.5">
+                <span>📜</span>
+                <span class="hidden md:inline">Changelogs & Saran</span>
+            </button>
+
+            <button id="btn-toggle-mode" onclick="toggleGameMode()" class="btn-action bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 px-4 py-2 rounded-xl text-xs md:text-sm font-racing font-extrabold shadow-[0_0_20px_rgba(0,240,255,0.4)] flex items-center gap-2">
                 <span id="mode-icon">🏁</span>
                 <span id="mode-label">TEST DRIVE</span>
             </button>
         </div>
     </header>
 
-    <!-- GARAGE MODE UI: Statistik Kendaraan (Kiri Atas Bawah Header) -->
-    <aside id="garage-stats-panel" class="fixed top-20 left-3 md:left-4 z-20 w-64 glass-panel rounded-2xl p-3.5 pointer-events-auto hidden md:block">
-        <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Performa Kendaraan</span>
-            <span id="vehicle-class-badge" class="text-[10px] font-racing px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">GT-R SPEC</span>
+    <!-- ===================================================================== -->
+    <!-- 5. GARAGE MODE UI: STATISTIK, CAMERA PRESETS & REV ENGINE             -->
+    <!-- ===================================================================== -->
+    <aside id="garage-left-panel" class="hidden fixed top-20 left-3 md:left-4 z-20 w-64 space-y-3 pointer-events-none">
+        <!-- Kartu Statistik Performa -->
+        <div class="cyber-glass rounded-2xl p-3.5 pointer-events-auto hidden md:block">
+            <div class="flex items-center justify-between mb-2.5">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Spec & Dyno Est.</span>
+                <span id="vehicle-class-badge" class="text-[10px] font-racing px-2 py-0.5 rounded bg-orange-500/20 text-orange-400 border border-orange-500/40">GT-R67</span>
+            </div>
+            <div class="space-y-2.5 text-xs">
+                <div>
+                    <div class="flex justify-between mb-1">
+                        <span class="text-slate-300">Tenaga (Power)</span>
+                        <span id="stat-hp-val" class="font-racing text-orange-400 font-bold">680 HP</span>
+                    </div>
+                    <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                        <div id="stat-hp-bar" class="h-full bg-gradient-to-r from-orange-500 to-amber-300 rounded-full transition-all duration-300" style="width: 75%"></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex justify-between mb-1">
+                        <span class="text-slate-300">Top Speed</span>
+                        <span id="stat-speed-val" class="font-racing text-cyan-400 font-bold">325 KM/H</span>
+                    </div>
+                    <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                        <div id="stat-speed-bar" class="h-full bg-gradient-to-r from-cyan-500 to-blue-400 rounded-full transition-all duration-300" style="width: 80%"></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex justify-between mb-1">
+                        <span class="text-slate-300">Downforce & Grip</span>
+                        <span id="stat-hand-val" class="font-racing text-emerald-400 font-bold">86%</span>
+                    </div>
+                    <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                        <div id="stat-hand-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-300 rounded-full transition-all duration-300" style="width: 86%"></div>
+                    </div>
+                </div>
+            </div>
         </div>
-        <div class="space-y-2.5 text-xs">
-            <div>
-                <div class="flex justify-between mb-1">
-                    <span class="text-slate-300">Top Speed</span>
-                    <span id="stat-speed-val" class="font-racing text-sky-400 font-bold">310 KM/H</span>
-                </div>
-                <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-                    <div id="stat-speed-bar" class="h-full bg-gradient-to-r from-sky-500 to-cyan-300 rounded-full transition-all duration-300" style="width: 78%"></div>
-                </div>
+
+        <!-- Kontrol Kamera Sudut & Tombol Geber Mesin (Rev Engine) -->
+        <div class="cyber-glass rounded-2xl p-3 pointer-events-auto space-y-2.5">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 hidden md:block">Sudut Kamera Garasi</div>
+            <div class="grid grid-cols-4 md:grid-cols-2 gap-1.5 text-[11px] font-semibold">
+                <button onclick="setGarageCameraPreset('hero')" class="px-2 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700">360° Full</button>
+                <button onclick="setGarageCameraPreset('front')" class="px-2 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700">Depan</button>
+                <button onclick="setGarageCameraPreset('wheel')" class="px-2 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700">Velg/Rem</button>
+                <button onclick="setGarageCameraPreset('rear')" class="px-2 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700">Knalpot</button>
             </div>
-            <div>
-                <div class="flex justify-between mb-1">
-                    <span class="text-slate-300">Akselerasi (0-100)</span>
-                    <span id="stat-accel-val" class="font-racing text-emerald-400 font-bold">3.1 Detik</span>
-                </div>
-                <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-                    <div id="stat-accel-bar" class="h-full bg-gradient-to-r from-emerald-500 to-lime-300 rounded-full transition-all duration-300" style="width: 82%"></div>
-                </div>
-            </div>
-            <div>
-                <div class="flex justify-between mb-1">
-                    <span class="text-slate-300">Handling & Aero</span>
-                    <span id="stat-hand-val" class="font-racing text-amber-400 font-bold">85%</span>
-                </div>
-                <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-                    <div id="stat-hand-bar" class="h-full bg-gradient-to-r from-amber-500 to-yellow-300 rounded-full transition-all duration-300" style="width: 85%"></div>
-                </div>
-            </div>
-        </div>
-        <div class="mt-3 pt-2.5 border-t border-slate-700/60 flex items-center justify-between text-[11px] text-slate-400">
-            <span>🖱️ Geser: Putar Kamera</span>
-            <button onclick="resetCameraGarage()" class="text-sky-400 hover:underline font-medium">Reset Sudut</button>
+
+            <!-- Tombol Geber Mesin untuk Mendengar Knalpot -->
+            <button id="btn-rev-engine"
+                onmousedown="startGarageRev()" onmouseup="stopGarageRev()" onmouseleave="stopGarageRev()"
+                ontouchstart="event.preventDefault(); startGarageRev()" ontouchend="event.preventDefault(); stopGarageRev()"
+                class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-rose-600 to-orange-600 hover:from-rose-500 hover:to-orange-500 active:scale-95 text-white font-racing font-bold text-xs tracking-wider shadow-[0_0_15px_rgba(244,63,94,0.4)] flex items-center justify-center gap-2 transition">
+                <span>🔥</span>
+                <span>TAHAN: GEBER MESIN</span>
+            </button>
         </div>
     </aside>
 
-    <!-- GARAGE MODE UI: Panel Kustomisasi Part (Kanan pada Desktop, Bawah pada Mobile) -->
-    <aside id="garage-custom-panel" class="fixed bottom-0 left-0 right-0 md:top-20 md:bottom-4 md:left-auto md:right-4 md:w-80 z-20 glass-panel rounded-t-2xl md:rounded-2xl flex flex-col max-h-[46vh] md:max-h-none pointer-events-auto">
-        <!-- Header Panel -->
-        <div class="p-3.5 border-b border-slate-700/60 flex items-center justify-between">
+    <!-- ===================================================================== -->
+    <!-- 6. GARAGE MODE UI: PANEL KUSTOMISASI PART LENGKAP                     -->
+    <!-- ===================================================================== -->
+    <aside id="garage-custom-panel" class="hidden fixed bottom-0 left-0 right-0 md:top-20 md:bottom-4 md:left-auto md:right-4 md:w-[340px] z-20 cyber-glass rounded-t-3xl md:rounded-2xl flex flex-col max-h-[45vh] md:max-h-none pointer-events-auto">
+        <div class="p-3.5 border-b border-slate-700/60 flex items-center justify-between shrink-0">
             <div>
-                <h2 class="text-xs font-bold uppercase tracking-wider text-sky-400">Kustomisasi Part</h2>
-                <p id="custom-subtitle" class="text-[11px] text-slate-400">Pilih bagian untuk modifikasi</p>
+                <h2 class="font-racing text-xs font-bold tracking-wider text-orange-400">CUSTOM WORKBENCH</h2>
+                <p id="custom-subtitle" class="text-[11px] text-slate-400">Modifikasi part real-time</p>
             </div>
-            <button onclick="randomizeBuild()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-slate-200 border border-slate-600/50 transition">
-                🎲 Acak Spec
-            </button>
+            <div class="flex items-center gap-1.5">
+                <button onclick="resetCurrentBuild()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-slate-300 border border-slate-600/50 transition" title="Reset ke Standar">
+                    Reset
+                </button>
+                <button onclick="randomizeBuild()" class="px-2.5 py-1.5 rounded-lg bg-orange-500/20 hover:bg-orange-500/30 text-[11px] font-bold text-orange-300 border border-orange-500/40 transition">
+                    🎲 Acak
+                </button>
+            </div>
         </div>
 
-        <!-- Tab Kategori Part (Horizontal Scroll) -->
+        <!-- Tab Kategori Part -->
         <div id="part-tabs" class="flex overflow-x-auto gap-1.5 p-2.5 border-b border-slate-700/60 shrink-0">
-            <!-- Diisi dinamis oleh JS sesuai Mobil atau Motor -->
+            <!-- Diisi dinamis oleh JS -->
         </div>
 
-        <!-- Konten Opsi Part Aktif -->
+        <!-- Daftar Pilihan Part -->
         <div id="part-options-container" class="p-3.5 overflow-y-auto flex-1 space-y-4">
             <!-- Diisi dinamis oleh JS -->
         </div>
     </aside>
 
-    <!-- TEST DRIVE MODE HUD -->
+    <!-- ===================================================================== -->
+    <!-- 7. TEST DRIVE MODE HUD                                                -->
+    <!-- ===================================================================== -->
     <div id="drive-hud" class="hidden fixed inset-0 z-20 pointer-events-none">
-        <!-- Info Kontrol & Ganti Kamera (Kiri Atas) -->
-        <div class="fixed top-20 left-4 glass-panel rounded-2xl p-3 pointer-events-auto space-y-2 max-w-xs">
+        <!-- Info Kontrol & Ganti Kamera -->
+        <div class="fixed top-20 left-4 cyber-glass rounded-2xl p-3 pointer-events-auto space-y-2 max-w-xs">
             <div class="flex items-center justify-between gap-3">
-                <span class="text-xs font-bold text-sky-400 uppercase">Mode Uji Coba</span>
-                <button onclick="cycleDriveCamera()" class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-[11px] font-semibold text-sky-200">
-                    🎥 Kamera: <span id="cam-mode-label">Chase</span>
+                <span class="font-racing text-xs font-bold text-cyan-400">SANO TRACK</span>
+                <button onclick="cycleDriveCamera()" class="px-2.5 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-[11px] font-semibold text-cyan-200">
+                    🎥 <span id="cam-mode-label">Chase Cam</span>
                 </button>
             </div>
             <p class="text-[11px] text-slate-300 hidden md:block">
-                <kbd class="px-1.5 py-0.5 bg-slate-800 rounded border border-slate-600">W/↑</kbd> Gas &nbsp;
-                <kbd class="px-1.5 py-0.5 bg-slate-800 rounded border border-slate-600">S/↓</kbd> Rem &nbsp;
+                <kbd class="px-1.5 py-0.5 bg-slate-800 rounded border border-slate-600">W</kbd> Gas &nbsp;
+                <kbd class="px-1.5 py-0.5 bg-slate-800 rounded border border-slate-600">S</kbd> Rem &nbsp;
                 <kbd class="px-1.5 py-0.5 bg-slate-800 rounded border border-slate-600">A/D</kbd> Belok &nbsp;
                 <kbd class="px-1.5 py-0.5 bg-slate-800 rounded border border-slate-600">Space</kbd> Nitro
             </p>
-            <button onclick="resetVehiclePosition()" class="w-full py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 border border-slate-600/50">
-                🔄 Posisi Ulang ke Start
+            <button onclick="resetVehiclePosition()" class="w-full py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-600/50">
+                🔄 Posisi Ulang ke Garis Start
             </button>
         </div>
 
-        <!-- Digital Speedometer & RPM (Kanan Bawah Desktop, Tengah Bawah Mobile) -->
-        <div class="fixed bottom-28 md:bottom-6 right-1/2 translate-x-1/2 md:translate-x-0 md:right-6 glass-panel rounded-2xl p-4 w-64 border-sky-500/30">
+        <!-- Speedometer & Tachometer Digital -->
+        <div class="fixed bottom-28 md:bottom-6 right-1/2 translate-x-1/2 md:translate-x-0 md:right-6 cyber-glass rounded-2xl p-4 w-64 border-orange-500/30">
             <div class="flex items-baseline justify-between">
                 <div>
                     <span id="hud-speed" class="font-racing text-4xl font-black text-white tracking-tight">0</span>
-                    <span class="text-xs font-bold text-sky-400 ml-1">KM/H</span>
+                    <span class="text-xs font-bold text-orange-400 ml-1">KM/H</span>
                 </div>
                 <div class="text-right">
-                    <span class="text-[10px] text-slate-400 block">GIGI</span>
-                    <span id="hud-gear" class="font-racing text-xl font-bold text-amber-400">N</span>
+                    <span class="text-[10px] text-slate-400 block font-bold">GEAR</span>
+                    <span id="hud-gear" class="font-racing text-2xl font-black text-cyan-400">N</span>
                 </div>
             </div>
-            <!-- RPM Bar -->
             <div class="mt-2">
-                <div class="flex justify-between text-[10px] text-slate-400 mb-1">
+                <div class="flex justify-between text-[10px] font-bold text-slate-400 mb-1">
                     <span>RPM</span>
-                    <span id="hud-nitro-status" class="text-cyan-400 font-semibold">NITRO SIAP</span>
+                    <span id="hud-nitro-status" class="text-cyan-400">NITRO 100%</span>
                 </div>
-                <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
-                    <div id="hud-rpm-bar" class="h-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 transition-all duration-75" style="width: 10%"></div>
+                <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden p-0.5 border border-slate-700/60">
+                    <div id="hud-rpm-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 transition-all duration-75" style="width: 10%"></div>
                 </div>
             </div>
         </div>
 
-        <!-- Touch Controls untuk Layar Sentuh / Mobile -->
+        <!-- Touch Controls untuk Mobile -->
         <div class="fixed bottom-4 left-4 right-4 flex justify-between items-end md:hidden pointer-events-auto">
-            <!-- Kemudi Kiri / Kanan -->
             <div class="flex gap-2">
-                <button id="touch-left" class="touch-btn w-14 h-14 rounded-2xl glass-panel flex items-center justify-center text-xl font-bold active:bg-sky-500/40">◀</button>
-                <button id="touch-right" class="touch-btn w-14 h-14 rounded-2xl glass-panel flex items-center justify-center text-xl font-bold active:bg-sky-500/40">▶</button>
+                <button id="touch-left" class="touch-btn w-14 h-14 rounded-2xl cyber-glass flex items-center justify-center text-xl font-bold active:bg-orange-500/40">◀</button>
+                <button id="touch-right" class="touch-btn w-14 h-14 rounded-2xl cyber-glass flex items-center justify-center text-xl font-bold active:bg-orange-500/40">▶</button>
             </div>
-            <!-- Nitro, Rem, Gas -->
             <div class="flex gap-2">
-                <button id="touch-nitro" class="touch-btn px-3 h-14 rounded-2xl bg-cyan-500/30 border border-cyan-400/50 backdrop-blur-md text-xs font-racing font-bold text-cyan-200 active:bg-cyan-500/60">NOS</button>
-                <button id="touch-brake" class="touch-btn w-14 h-14 rounded-2xl bg-rose-500/30 border border-rose-400/50 backdrop-blur-md text-xs font-bold text-rose-200 active:bg-rose-500/60">REM</button>
-                <button id="touch-gas" class="touch-btn w-16 h-14 rounded-2xl bg-emerald-500/30 border border-emerald-400/50 backdrop-blur-md text-xs font-bold text-emerald-200 active:bg-emerald-500/60">GAS</button>
+                <button id="touch-nitro" class="touch-btn px-3 h-14 rounded-2xl bg-cyan-500/30 border border-cyan-400/60 backdrop-blur-md text-xs font-racing font-bold text-cyan-200 active:bg-cyan-500/60">NOS</button>
+                <button id="touch-brake" class="touch-btn w-14 h-14 rounded-2xl bg-rose-500/30 border border-rose-400/60 backdrop-blur-md text-xs font-bold text-rose-200 active:bg-rose-500/60">REM</button>
+                <button id="touch-gas" class="touch-btn w-16 h-14 rounded-2xl bg-emerald-500/30 border border-emerald-400/60 backdrop-blur-md text-xs font-bold text-emerald-200 active:bg-emerald-500/60">GAS</button>
             </div>
         </div>
     </div>
 
-    <!-- MODAL SARAN PENGEMBANGAN BERTAHAP -->
-    <div id="roadmap-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="glass-panel rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col border-amber-400/30">
-            <div class="p-4 border-b border-slate-700/70 flex items-center justify-between">
-                <div class="flex items-center gap-2.5">
-                    <span class="text-xl">🚀</span>
+    <!-- ===================================================================== -->
+    <!-- 8. MODAL CHANGELOGS & SARAN PENGEMBANGAN                              -->
+    <!-- ===================================================================== -->
+    <div id="info-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="cyber-glass rounded-3xl max-w-2xl w-full max-h-[86vh] flex flex-col border-orange-500/30 overflow-hidden">
+            <!-- Header Modal -->
+            <div class="p-4 sm:p-5 border-b border-slate-700/70 flex items-center justify-between bg-slate-900/50">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-orange-500/20 border border-orange-500/40 flex items-center justify-center text-orange-400 font-racing font-black">67</div>
                     <div>
-                        <h3 class="font-racing text-sm md:text-base font-bold text-white">SARAN PENGEMBANGAN GAME (ROADMAP)</h3>
-                        <p class="text-xs text-slate-400">Rekomendasi teknis & fitur untuk iterasi versi berikutnya</p>
+                        <h3 class="font-racing text-sm sm:text-base font-bold text-white">SANO GARAGE 67 — DEV HUB</h3>
+                        <p class="text-xs text-slate-400">Catatan Pembaruan (Changelogs) & Saran Pengembangan</p>
                     </div>
                 </div>
-                <button onclick="toggleRoadmapModal(false)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center font-bold">✕</button>
+                <button onclick="closeInfoModal()" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center font-bold">✕</button>
             </div>
 
-            <div class="p-4 overflow-y-auto space-y-3 text-xs md:text-sm">
-                <!-- Fase 1 -->
-                <div class="p-3.5 rounded-xl bg-slate-900/80 border border-emerald-500/30">
-                    <div class="flex items-center justify-between mb-1">
-                        <span class="font-bold text-emerald-400">Fase 1: Versi Saat Ini (Fondasi 3D & PBR)</span>
-                        <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">AKTIF</span>
+            <!-- Tab Switcher Modal -->
+            <div class="flex border-b border-slate-700/70 bg-slate-950/40 px-4 pt-2 gap-2">
+                <button id="tab-btn-changelog" onclick="switchModalTab('changelog')" class="px-4 py-2.5 text-xs font-racing font-bold border-b-2 border-orange-500 text-orange-400">
+                    📋 CHANGELOGS v2.0
+                </button>
+                <button id="tab-btn-roadmap" onclick="switchModalTab('roadmap')" class="px-4 py-2.5 text-xs font-racing font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-200">
+                    💡 SARAN PENGEMBANGAN
+                </button>
+            </div>
+
+            <!-- Content Changelogs -->
+            <div id="modal-content-changelog" class="p-4 sm:p-5 overflow-y-auto space-y-3 text-xs sm:text-sm">
+                <div class="p-3.5 rounded-2xl bg-gradient-to-r from-orange-500/15 to-cyan-500/10 border border-orange-500/30">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="font-racing font-bold text-orange-400">UPDATE BESAR v2.0 — "SANO GARAGE 67"</span>
+                        <span class="px-2 py-0.5 rounded bg-orange-500 text-white text-[10px] font-bold">TERBARU</span>
                     </div>
-                    <p class="text-slate-300 leading-relaxed">
-                        Sudah mencakup rendering PBR (Clearcoat metalik & serat karbon), pergantian real-time antara <b>Mobil Sport</b> dan <b>Motor Superbike</b>, kustomisasi part modular (velg, knalpot, spoiler, fairing, suspensi, neon), serta mode uji coba jalan raya dengan fisika kemiringan motor (lean angle) dan nitro.
-                    </p>
+                    <ul class="space-y-2 text-slate-200 list-disc pl-4">
+                        <li><b>Rebranding & Loading Screen "SANO GARAGE 67":</b> Layar pembuka animasi emblem heksagonal 67, pemindai laser, dan bilah progres takometer.</li>
+                        <li><b>Interactive Main Menu:</b> Menu utama sinematik dengan kamera mengorbit garasi 3D secara langsung dan pemilihan cepat GT-R67 Supercar atau Sano RR-67 Superbike.</li>
+                        <li><b>Sintesis Suara Mesin & Knalpot (Web Audio API):</b> Efek suara <i>air-wrench</i> saat memasang part, raungan mesin V8 Twin-Turbo untuk mobil, jeritan Inline-4 14.000 RPM untuk motor, tombol <b>Geber Mesin</b> di garasi, serta efek letupan <i>backfire</i> & <i>nitrous purge</i>!</li>
+                        <li><b>Ekspansi Part Kustomisasi (2x Lebih Lengkap):</b>
+                            <br/>• <i>Mobil:</i> 12 warna cat + finishing Chameleon/Chrome/Matte, Widebody Overfenders berbaut, Intercooler depan terlihat, 4 model spoiler (termasuk Drag Parachute), kap mesin Forged Carbon, 4 gaya velg + warna kaliper rem Brembo, knalpot Big-Bore, suspensi Stance Camber, dan warna lampu DRL.
+                            <br/>• <i>Motor:</i> 12 warna fairing, Winglet MotoGP 3-tingkat, Belly Pan balap, Extended Drag Swingarm, 4 jenis knalpot (Akrapovic Titanium GP, Dual Under-tail, Shorty), suspensi Ohlins Gold/Red, dan lampu Angel-Eye.
+                        </li>
+                        <li><b>UI/UX Cyber-Motorsport Baru:</b> Preset kamera cepat (360°, Depan, Velg/Rem, Knalpot) dan indikator Horsepower (HP) dinamis.</li>
+                    </ul>
                 </div>
 
-                <!-- Fase 2 -->
-                <div class="p-3.5 rounded-xl bg-slate-900/80 border border-sky-500/30">
-                    <div class="flex items-center justify-between mb-1">
-                        <span class="font-bold text-sky-400">Fase 2: Sintesis Suara Mesin & Knalpot (Web Audio API)</span>
-                        <span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 text-[10px] font-bold">PRIORITAS TINGGI</span>
-                    </div>
-                    <p class="text-slate-300 leading-relaxed">
-                        <b>Saran:</b> Tambahkan generator suara mesin prosedural yang berubah sesuai RPM dan jenis knalpot yang dipilih (misalnya suara <i>Inline-4</i> melengking untuk motor sport, <i>Twin-Turbo V8</i> berat untuk mobil, dan letupan <i>backfire</i> saat melepas gas).
-                    </p>
-                </div>
-
-                <!-- Fase 3 -->
-                <div class="p-3.5 rounded-xl bg-slate-900/80 border border-purple-500/30">
-                    <div class="flex items-center justify-between mb-1">
-                        <span class="font-bold text-purple-400">Fase 3: Dyno Test & Tuning Rasio Gigi / ECU</span>
-                        <span class="px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 text-[10px] font-bold">GAMEPLAY</span>
-                    </div>
-                    <p class="text-slate-300 leading-relaxed">
-                        <b>Saran:</b> Buat ruangan <i>Dyno Bench</i> di garasi di mana pemain bisa mengatur tekanan Turbo/Boost, rasio gear (akselerasi pendek vs top speed panjang), serta sudut camber roda (stance) sambil melihat grafik kurva Horsepower & Torsi secara langsung.
-                    </p>
-                </div>
-
-                <!-- Fase 4 -->
-                <div class="p-3.5 rounded-xl bg-slate-900/80 border border-amber-500/30">
-                    <div class="flex items-center justify-between mb-1">
-                        <span class="font-bold text-amber-400">Fase 4: Custom Livery / Decal Editor & Ekspor Foto</span>
-                        <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold">VISUAL</span>
-                    </div>
-                    <p class="text-slate-300 leading-relaxed">
-                        <b>Saran:</b> Gunakan HTML5 Offscreen Canvas sebagai <i>Dynamic Texture</i> agar pemain bisa menempelkan stiker balap, nomor start, dan garis striping ke bodi mobil/motor, ditambah fitur <b>Photo Mode</b> (Depth of Field & Filter Sinematik) untuk mengunduh hasil modifikasi.
-                    </p>
-                </div>
-
-                <!-- Fase 5 -->
-                <div class="p-3.5 rounded-xl bg-slate-900/80 border border-rose-500/30">
-                    <div class="flex items-center justify-between mb-1">
-                        <span class="font-bold text-rose-400">Fase 5: Sirkuit Balap Waktu (Time Attack) & Simpan Build</span>
-                        <span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[10px] font-bold">RETENSI</span>
-                    </div>
-                    <p class="text-slate-300 leading-relaxed">
-                        <b>Saran:</b> Tambahkan penyimpanan konfigurasi kustom ke <code>localStorage</code> agar modifikasi tidak hilang saat browser ditutup, serta sirkuit berliku lengkap dengan checkpoint waktu lap dan hantu rekaman (<i>Ghost Replay</i>).
-                    </p>
+                <div class="p-3.5 rounded-2xl bg-slate-900/70 border border-slate-800">
+                    <div class="font-bold text-slate-400 mb-1">v1.0 — Rilis Awal Prototipe</div>
+                    <p class="text-slate-400 text-xs">Fondasi rendering 3D Three.js dasar, kustomisasi warna bodi, velg dasar, dan mode uji coba jalan raya.</p>
                 </div>
             </div>
 
-            <div class="p-3.5 border-t border-slate-700/70 flex justify-end">
-                <button onclick="toggleRoadmapModal(false)" class="px-5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-white text-xs font-bold transition">
-                    Mengerti, Lanjut Modifikasi
+            <!-- Content Saran Pengembangan -->
+            <div id="modal-content-roadmap" class="hidden p-4 sm:p-5 overflow-y-auto space-y-3 text-xs sm:text-sm">
+                <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-cyan-500/30">
+                    <div class="font-bold text-cyan-400 mb-1">1. Mesin Dyno Test & Tuning ECU (v2.5)</div>
+                    <p class="text-slate-300 leading-relaxed">
+                        <b>Saran:</b> Tambahkan mode <i>Dyno Run</i> di dalam garasi dengan roller berputar di bawah ban, grafik kurva Horsepower & Torsi real-time, serta slider untuk mengatur tekanan Turbo Boost (PSI) dan rasio gear.
+                    </p>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-amber-500/30">
+                    <div class="font-bold text-amber-400 mb-1">2. Editor Stiker Livery & Simpan Build (v3.0)</div>
+                    <p class="text-slate-300 leading-relaxed">
+                        <b>Saran:</b> Gunakan <code>localStorage</code> agar pemain bisa menyimpan hingga 5 slot mobil/motor hasil modifikasi mereka, ditambah fitur <i>Custom Decal</i> untuk menempelkan nomor balap "67" dan stiker sponsor di pintu atau fairing.
+                    </p>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-emerald-500/30">
+                    <div class="font-bold text-emerald-400 mb-1">3. Sirkuit Sano Midnight Touge & Time Attack (v3.5)</div>
+                    <p class="text-slate-300 leading-relaxed">
+                        <b>Saran:</b> Perluas trek uji coba menjadi sirkuit berliku lengkap dengan tikungan tajam, efek asap ban saat nge-drift, pencatat waktu lap tercepat (Leaderboard), dan mode <i>Photo Studio</i> untuk mengunduh gambar HD.
+                    </p>
+                </div>
+            </div>
+
+            <div class="p-4 border-t border-slate-700/70 flex justify-end bg-slate-900/50">
+                <button onclick="closeInfoModal()" class="btn-action px-5 py-2 rounded-xl bg-gradient-to-r from-orange-600 to-amber-500 text-white font-racing text-xs font-bold">
+                    TUTUP
                 </button>
             </div>
         </div>
     </div>
 
     <!-- Toast Notifikasi -->
-    <div id="toast-msg" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 glass-panel px-4 py-2 rounded-full text-xs font-semibold text-sky-300 border-sky-400/40 opacity-0 pointer-events-none transition-opacity duration-300">
-        Part berhasil dipasang!
+    <div id="toast-msg" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 cyber-glass px-4 py-2 rounded-full text-xs font-bold text-cyan-300 border-cyan-400/40 opacity-0 pointer-events-none transition-opacity duration-300">
+        Part terpasang!
     </div>
 
     <script>
         // ============================================================================
-        // 1. KONFIGURASI DATA & STATE KUSTOMISASI KENDARAAN
+        // 1. WEB AUDIO API: SINTESIS SUARA MESIN, KNALPOT, BACKFIRE & EFEK GARASI
+        // ============================================================================
+        class SanoAudioEngine {
+            constructor() {
+                this.ctx = null;
+                this.isMuted = false;
+                this.isEngineRunning = false;
+                this.osc1 = null;
+                this.osc2 = null;
+                this.subOsc = null;
+                this.engineGain = null;
+                this.filter = null;
+                this.currentRpm = 900;
+            }
+
+            init() {
+                if (this.ctx) {
+                    if (this.ctx.state === 'suspended') this.ctx.resume();
+                    return;
+                }
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                this.ctx = new AudioCtx();
+
+                // Setup Continuous Engine Synth Nodes
+                this.osc1 = this.ctx.createOscillator();
+                this.osc2 = this.ctx.createOscillator();
+                this.subOsc = this.ctx.createOscillator();
+                this.filter = this.ctx.createBiquadFilter();
+                this.engineGain = this.ctx.createGain();
+
+                this.osc1.type = 'sawtooth';
+                this.osc2.type = 'triangle';
+                this.subOsc.type = 'sine';
+
+                this.filter.type = 'lowpass';
+                this.filter.frequency.value = 320;
+                this.filter.Q.value = 3.5;
+
+                this.engineGain.gain.value = 0.0;
+
+                this.osc1.connect(this.filter);
+                this.osc2.connect(this.filter);
+                this.subOsc.connect(this.filter);
+                this.filter.connect(this.engineGain);
+                this.engineGain.connect(this.ctx.destination);
+
+                this.osc1.start();
+                this.osc2.start();
+                this.subOsc.start();
+                this.isEngineRunning = true;
+            }
+
+            setMuted(mute) {
+                this.isMuted = mute;
+                if (this.engineGain && this.ctx) {
+                    this.engineGain.gain.setTargetAtTime(mute ? 0 : 0.08, this.ctx.currentTime, 0.05);
+                }
+            }
+
+            // Efek suara klik UI tajam
+            playClick(pitch = 680) {
+                if (this.isMuted) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(pitch, now);
+                osc.frequency.exponentialRampToValueAtTime(140, now + 0.06);
+                gain.gain.setValueAtTime(0.12, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.065);
+            }
+
+            // Efek suara Air-Wrench / Kunci Pas Pneumatik saat memasang part
+            playWrenchInstall() {
+                if (this.isMuted) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                for (let i = 0; i < 3; i++) {
+                    const t = now + i * 0.045;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(220 + i * 65, t);
+                    osc.frequency.exponentialRampToValueAtTime(90, t + 0.035);
+                    gain.gain.setValueAtTime(0.09, t);
+                    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.038);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(t);
+                    osc.stop(t + 0.04);
+                }
+            }
+
+            // Efek suara letupan knalpot (Exhaust Backfire Pop)
+            playBackfire() {
+                if (this.isMuted || !this.ctx) return;
+                const now = this.ctx.currentTime;
+                const bufferSize = this.ctx.sampleRate * 0.14;
+                const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.28));
+                }
+                const noise = this.ctx.createBufferSource();
+                noise.buffer = buffer;
+
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.value = 380;
+
+                const gain = this.ctx.createGain();
+                gain.gain.setValueAtTime(0.28, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+
+                noise.connect(filter);
+                filter.connect(gain);
+                gain.connect(this.ctx.destination);
+                noise.start(now);
+            }
+
+            // Update frekuensi & karakter suara mesin secara real-time
+            updateEngineSound(rpmNorm, isActive, vehicleType, exhaustType, isNitro) {
+                if (!this.ctx || !this.isEngineRunning) return;
+                const now = this.ctx.currentTime;
+
+                if (this.isMuted || !isActive) {
+                    this.engineGain.gain.setTargetAtTime(0, now, 0.08);
+                    return;
+                }
+
+                // Karakter nada dasar: Mobil V8 (rendah & berat) vs Motor Inline-4 (tinggi melengking)
+                const baseFreq = vehicleType === 'car'
+                    ? 36 + rpmNorm * 145
+                    : 58 + rpmNorm * 265;
+
+                // Modifikasi karakter knalpot
+                const isRaceExhaust = exhaustType.includes('titanium') || exhaustType.includes('straight') || exhaustType.includes('shorty');
+                const filterCutoff = (isRaceExhaust ? 650 : 320) + rpmNorm * (isRaceExhaust ? 2400 : 1200) + (isNitro ? 900 : 0);
+                const targetGain = (isRaceExhaust ? 0.12 : 0.075) + rpmNorm * 0.07;
+
+                this.osc1.frequency.setTargetAtTime(baseFreq, now, 0.04);
+                this.osc2.frequency.setTargetAtTime(baseFreq * (vehicleType === 'car' ? 1.5 : 2.0), now, 0.04);
+                this.subOsc.frequency.setTargetAtTime(baseFreq * 0.5, now, 0.04);
+
+                this.filter.frequency.setTargetAtTime(filterCutoff, now, 0.05);
+                this.engineGain.gain.setTargetAtTime(targetGain, now, 0.05);
+            }
+        }
+
+        const audioEngine = new SanoAudioEngine();
+
+        function toggleAudioMute() {
+            audioEngine.init();
+            const nextState = !audioEngine.isMuted;
+            audioEngine.setMuted(nextState);
+            const icon = nextState ? '🔇' : '🔊';
+            const text = nextState ? 'Audio Muted' : 'Audio Aktif';
+            document.getElementById('menu-audio-icon').innerText = icon;
+            document.getElementById('menu-audio-text').innerText = text;
+            document.getElementById('hud-audio-icon').innerText = icon;
+            if (!nextState) audioEngine.playClick(800);
+        }
+
+        // ============================================================================
+        // 2. DATA KUSTOMISASI LENGKAP (MOBIL & MOTOR)
         // ============================================================================
         const PALETTE_COLORS = [
-            { name: 'Midnight Blue', hex: '#0f294a' },
-            { name: 'Crimson Red', hex: '#b91c1c' },
-            { name: 'Emerald Jade', hex: '#047857' },
-            { name: 'Solar Orange', hex: '#ea580c' },
-            { name: 'Bayside Cyan', hex: '#0284c7' },
-            { name: 'Stealth Black', hex: '#141619' },
-            { name: 'Pearl White', hex: '#f1f5f9' },
-            { name: 'Royal Purple', hex: '#6d28d9' },
-            { name: 'Championship Gold', hex: '#ca8a04' }
+            { name: 'Sano Racing Orange', hex: '#ff5500' },
+            { name: 'Midnight Sapphire', hex: '#0f294a' },
+            { name: 'Crimson Rosso', hex: '#dc2626' },
+            { name: 'Bayside Electric', hex: '#0284c7' },
+            { name: 'Emerald Viper', hex: '#059669' },
+            { name: 'Stealth Obsidian', hex: '#14161a' },
+            { name: 'Championship White', hex: '#f8fafc' },
+            { name: 'Hyper Violet', hex: '#7c3aed' },
+            { name: 'Solar Gold', hex: '#eab308' },
+            { name: 'Nardo Grey', hex: '#64748b' },
+            { name: 'Miami Teal', hex: '#0d9488' },
+            { name: 'Magenta Surge', hex: '#db2777' }
         ];
 
         const RIM_COLORS = [
-            { name: 'Alloy Silver', hex: '#cbd5e1' },
-            { name: 'Gloss Black', hex: '#18181b' },
-            { name: 'Bronze Forged', hex: '#92400e' },
-            { name: 'Gold Racing', hex: '#eab308' },
-            { name: 'Electric Blue', hex: '#0ea5e9' },
-            { name: 'Crimson Lip', hex: '#dc2626' }
+            { name: 'Brushed Silver', hex: '#cbd5e1' },
+            { name: 'Satin Black', hex: '#18181b' },
+            { name: 'Volk Bronze', hex: '#92400e' },
+            { name: 'BBS Gold', hex: '#eab308' },
+            { name: 'Cyan Anodized', hex: '#00f0ff' },
+            { name: 'Racing Red', hex: '#ef4444' }
+        ];
+
+        const CALIPER_COLORS = [
+            { name: 'Brembo Red', hex: '#dc2626' },
+            { name: 'Acid Yellow', hex: '#eab308' },
+            { name: 'Hyper Cyan', hex: '#00f0ff' },
+            { name: 'Lime Green', hex: '#22c55e' }
         ];
 
         const NEON_COLORS = [
             { name: 'Mati (Off)', hex: null },
+            { name: 'Sano Orange', hex: '#ff5500' },
             { name: 'Cyber Cyan', hex: '#00f0ff' },
             { name: 'Neon Magenta', hex: '#ff007f' },
             { name: 'Toxic Green', hex: '#39ff14' },
-            { name: 'Plasma Purple', hex: '#a855f7' },
-            { name: 'Amber Gold', hex: '#ffaa00' }
+            { name: 'Ultraviolet', hex: '#a855f7' }
         ];
 
-        // State konfigurasi aktif untuk Mobil & Motor
-        const vehicleConfigs = {
+        const DEFAULT_CONFIGS = {
             car: {
                 activeTab: 'paint',
-                paintColor: '#0284c7',
-                paintFinish: 'metallic', // metallic, glossy, matte
-                frontBumper: 'gt',       // stock, splitter, gt
-                rearSpoiler: 'gtwing',   // none, ducktail, gtwing
-                hood: 'carbon',          // stock, vented, carbon
-                rimStyle: 'mesh',        // spoke5, mesh, deepdish
-                rimColor: '#eab308',
-                exhaust: 'dual_titanium',// single, dual_chrome, dual_titanium
-                suspension: 0,           // -0.08 (ceper), 0 (standar), +0.08 (tinggi)
+                paintColor: '#ff5500',
+                paintFinish: 'metallic',    // metallic, glossy, matte, chrome
+                frontBumper: 'timeattack',  // stock, splitter, timeattack
+                widebody: 'riveted',        // stock, riveted
+                hood: 'carbon_vent',        // stock, vented, carbon_vent
+                roof: 'carbon_scoop',       // stock, carbon_scoop, rollcage
+                rearSpoiler: 'gtwing',      // none, ducktail, gtwing, drag
+                rimStyle: 'mesh',           // spoke5, mesh, deepdish, turbofan
+                rimColor: '#18181b',
+                caliperColor: '#ff5500',
+                suspension: 'slammed',      // lifted, stock, slammed, camber
+                exhaust: 'quad_titanium',   // dual_stock, quad_titanium, straight_big
+                drlColor: '#00f0ff',        // #e0f2fe (white), #ffaa00 (amber), #ff1e42 (demon), #00f0ff (ice)
                 neonColor: '#00f0ff'
             },
             bike: {
                 activeTab: 'fairing',
-                fairingColor: '#b91c1c',
+                fairingColor: '#0284c7',
                 fairingFinish: 'metallic',
-                windscreen: 'tinted',    // clear, tinted, iridium
-                exhaust: 'titanium_gp',  // stock, underbelly, titanium_gp
-                rimStyle: 'marchesini',  // stock3, marchesini, turbine
+                windscreen: 'iridium',      // clear, smoke, iridium, gold
+                winglets: 'triple',         // none, dual, triple
+                bellyPan: 'carbon_race',    // stock, carbon_race
+                tailCowl: 'monoposto',      // tandem, monoposto, drag_tail
+                exhaust: 'titanium_gp',     // stock, titanium_gp, undertail, shorty
+                rimStyle: 'marchesini',     // spoke3, marchesini, carbon_disc
                 rimColor: '#eab308',
-                tailCowl: 'monoposto',   // tandem, monoposto, winglet
-                forkColor: '#eab308',    // #cbd5e1 (silver), #eab308 (ohlins gold), #18181b (black)
-                neonColor: '#ff007f'
+                forkColor: '#eab308',       // #eab308 (ohlins), #dc2626 (red), #cbd5e1 (silver), #18181b (black)
+                drlColor: '#ff5500',
+                neonColor: '#ff5500'
             }
         };
 
-        // Definisi Tab & Pilihan Kustomisasi
+        const vehicleConfigs = {
+            car: JSON.parse(JSON.stringify(DEFAULT_CONFIGS.car)),
+            bike: JSON.parse(JSON.stringify(DEFAULT_CONFIGS.bike))
+        };
+
         const CUSTOM_TABS = {
             car: [
-                { id: 'paint', label: '🎨 Cat Bodi' },
-                { id: 'aero', label: '🪽 Bodykit & Wing' },
-                { id: 'hood', label: '🛡️ Kap Mesin' },
-                { id: 'wheels', label: '⚙️ Velg & Kaki' },
+                { id: 'paint', label: '🎨 Cat & Finish' },
+                { id: 'bodykit', label: '🛡️ Bodykit & Wide' },
+                { id: 'aero', label: '🪽 Kap & Spoiler' },
+                { id: 'wheels', label: '⚙️ Velg & Stance' },
                 { id: 'exhaust', label: '🔥 Knalpot' },
-                { id: 'neon', label: '💡 Underglow' }
+                { id: 'lights', label: '💡 Lampu & Neon' }
             ],
             bike: [
-                { id: 'fairing', label: '🎨 Fairing & Tangki' },
-                { id: 'aero', label: '🛡️ Visor & Buntut' },
-                { id: 'exhaust', label: '🔥 Knalpot Racing' },
-                { id: 'wheels', label: '⚙️ Velg & Suspensi' },
-                { id: 'neon', label: '💡 Underglow' }
+                { id: 'fairing', label: '🎨 Cat Fairing' },
+                { id: 'aero', label: '🪽 Visor & Winglet' },
+                { id: 'body', label: '🛡️ Belly & Buntut' },
+                { id: 'exhaust', label: '🔥 Knalpot GP' },
+                { id: 'wheels', label: '⚙️ Velg & Fork' },
+                { id: 'lights', label: '💡 Angel-Eye & Neon' }
             ]
         };
 
         // ============================================================================
-        // 2. INISIALISASI SCENE THREE.JS, LIGHTING PBR & REFLEKSI STUDIO
+        // 3. THREE.JS SCENE, LIGHTING PBR & STUDIO GARAGE BAY 67
         // ============================================================================
         let scene, camera, renderer, controls;
         let garageGroup, trackGroup;
         let carRoot, bikeRoot;
-        let currentVehicleType = 'car'; // 'car' atau 'bike'
-        let gameMode = 'garage'; // 'garage' atau 'drive'
-        let driveCamMode = 0; // 0: Chase, 1: Far Chase, 2: Hood/Cockpit
+        let currentVehicleType = 'car';
+        let appState = 'loading'; // 'loading', 'menu', 'garage', 'drive'
+        let driveCamMode = 0;
 
-        // Referensi mesh dinamis untuk animasi berputar & kemudi
+        // Mesh dinamis untuk animasi
         let carWheels = [], carFrontPivots = [];
         let bikeFrontWheel, bikeRearWheel, bikeFrontForkGroup;
-        let neonLightCar, neonMeshCar, neonLightBike, neonMeshBike;
-        let exhaustFlames = [];
+        let carFlameMeshes = [], bikeFlameMeshes = [];
+        let isGarageRevving = false;
+        let garageRevRpm = 0;
 
-        // Fisika berkendara
+        // Fisika Test Drive
         const driveState = {
-            x: 0,
-            z: 0,
-            heading: 0,
-            speed: 0,
-            steerAngle: 0,
-            leanAngle: 0,
-            nitro: 100,
-            isNitroActive: false
+            x: 0, z: 0, heading: 0, speed: 0,
+            steerAngle: 0, leanAngle: 0,
+            nitro: 100, isNitroActive: false,
+            prevGas: false
         };
-
         const keys = { w: false, a: false, s: false, d: false, space: false };
 
-        // Tekstur Serat Karbon Prosedural (PBR)
-        let carbonTexture;
+        let carbonTexture, floorGridTexture;
 
-        function createCarbonFiberTexture() {
-            const canvas = document.createElement('canvas');
-            canvas.width = 64;
-            canvas.height = 64;
-            const ctx = canvas.getContext('2d');
-            ctx.fillStyle = '#141619';
-            ctx.fillRect(0, 0, 64, 64);
-            ctx.fillStyle = '#262930';
-            ctx.fillRect(0, 0, 32, 32);
-            ctx.fillRect(32, 32, 32, 32);
-            ctx.fillStyle = '#1c1f24';
-            ctx.fillRect(0, 16, 32, 16);
-            ctx.fillRect(32, 0, 32, 16);
-
-            const tex = new THREE.CanvasTexture(canvas);
-            tex.wrapS = THREE.RepeatWrapping;
-            tex.wrapT = THREE.RepeatWrapping;
-            tex.repeat.set(14, 14);
+        function createCarbonTexture() {
+            const c = document.createElement('canvas');
+            c.width = 64; c.height = 64;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#111318'; ctx.fillRect(0, 0, 64, 64);
+            ctx.fillStyle = '#242832';
+            ctx.fillRect(0, 0, 32, 32); ctx.fillRect(32, 32, 32, 32);
+            ctx.fillStyle = '#191c23';
+            ctx.fillRect(0, 16, 32, 16); ctx.fillRect(32, 0, 32, 16);
+            const tex = new THREE.CanvasTexture(c);
+            tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+            tex.repeat.set(16, 16);
             return tex;
         }
 
-        // Tekstur Aspal Jalan Raya Prosedural
-        function createAsphaltTexture() {
-            const canvas = document.createElement('canvas');
-            canvas.width = 256;
-            canvas.height = 256;
-            const ctx = canvas.getContext('2d');
-            ctx.fillStyle = '#1e2229';
+        function createGarageFloorTexture() {
+            const c = document.createElement('canvas');
+            c.width = 256; c.height = 256;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#0d111a';
             ctx.fillRect(0, 0, 256, 256);
+            ctx.strokeStyle = 'rgba(0, 240, 255, 0.14)';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(0, 0, 256, 256);
+            ctx.strokeStyle = 'rgba(255, 85, 0, 0.08)';
+            ctx.beginPath();
+            ctx.moveTo(128, 0); ctx.lineTo(128, 256);
+            ctx.moveTo(0, 128); ctx.lineTo(256, 128);
+            ctx.stroke();
+            const tex = new THREE.CanvasTexture(c);
+            tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+            tex.repeat.set(18, 18);
+            return tex;
+        }
 
-            // Bintik agregat aspal
-            for (let i = 0; i < 3500; i++) {
-                const x = Math.random() * 256;
-                const y = Math.random() * 256;
-                const v = 22 + Math.floor(Math.random() * 25);
+        function createAsphaltTexture() {
+            const c = document.createElement('canvas');
+            c.width = 256; c.height = 256;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#191d24';
+            ctx.fillRect(0, 0, 256, 256);
+            for (let i = 0; i < 4000; i++) {
+                const v = 20 + Math.floor(Math.random() * 24);
                 ctx.fillStyle = `rgb(${v},${v+2},${v+5})`;
-                ctx.fillRect(x, y, 2, 2);
+                ctx.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
             }
-            // Garis marka tepi & tengah putus-putus
-            ctx.fillStyle = '#e2e8f0';
-            ctx.fillRect(10, 0, 6, 256);
-            ctx.fillRect(240, 0, 6, 256);
-            ctx.fillStyle = '#facc15';
-            ctx.fillRect(125, 20, 6, 90);
-            ctx.fillRect(125, 150, 6, 90);
-
-            const tex = new THREE.CanvasTexture(canvas);
-            tex.wrapS = THREE.RepeatWrapping;
-            tex.wrapT = THREE.RepeatWrapping;
-            tex.repeat.set(1, 60);
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillRect(8, 0, 6, 256);
+            ctx.fillRect(242, 0, 6, 256);
+            ctx.fillStyle = '#ff5500';
+            ctx.fillRect(125, 16, 6, 95);
+            ctx.fillRect(125, 145, 6, 95);
+            const tex = new THREE.CanvasTexture(c);
+            tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+            tex.repeat.set(1, 70);
             return tex;
         }
 
         function initThree() {
             const container = document.getElementById('canvas-container');
             scene = new THREE.Scene();
-            scene.background = new THREE.Color(0x0b0f17);
-            scene.fog = new THREE.FogExp2(0x0b0f17, 0.012);
+            scene.background = new THREE.Color(0x070a10);
+            scene.fog = new THREE.FogExp2(0x070a10, 0.014);
 
-            camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 600);
-            camera.position.set(4.2, 2.0, 4.8);
+            camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 650);
+            camera.position.set(4.5, 2.0, 5.0);
 
             renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
             renderer.setSize(window.innerWidth, window.innerHeight);
@@ -502,28 +895,28 @@
             renderer.shadowMap.enabled = true;
             renderer.shadowMap.type = THREE.PCFSoftShadowMap;
             renderer.toneMapping = THREE.ACESFilmicToneMapping;
-            renderer.toneMappingExposure = 1.15;
+            renderer.toneMappingExposure = 1.2;
             container.appendChild(renderer.domElement);
 
             controls = new THREE.OrbitControls(camera, renderer.domElement);
             controls.enableDamping = true;
             controls.dampingFactor = 0.06;
-            controls.maxPolarAngle = Math.PI / 2 - 0.04;
-            controls.minDistance = 2.4;
+            controls.maxPolarAngle = Math.PI / 2 - 0.03;
+            controls.minDistance = 2.2;
             controls.maxDistance = 9.5;
             controls.target.set(0, 0.65, 0);
 
-            carbonTexture = createCarbonFiberTexture();
+            carbonTexture = createCarbonTexture();
+            floorGridTexture = createGarageFloorTexture();
 
             setupLights();
-            buildGarageEnvironment();
-            buildTestTrackEnvironment();
+            buildGarageBay67();
+            buildTestTrack();
 
-            // Bangun Model Mobil & Motor
             buildCarModel();
             buildBikeModel();
-
             updateActiveVehicleVisibility();
+
             renderCustomUI();
             updatePerformanceStats();
 
@@ -532,13 +925,11 @@
         }
 
         function setupLights() {
-            // Hemisphere ambient lembut
-            const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x0f172a, 0.65);
-            scene.add(hemiLight);
+            const hemi = new THREE.HemisphereLight(0xe0f2fe, 0x090d16, 0.7);
+            scene.add(hemi);
 
-            // Key Light Utama dengan Bayangan Tajam
-            const dirLight = new THREE.DirectionalLight(0xffffff, 1.35);
-            dirLight.position.set(8, 14, 10);
+            const dirLight = new THREE.DirectionalLight(0xffffff, 1.45);
+            dirLight.position.set(8, 15, 10);
             dirLight.castShadow = true;
             dirLight.shadow.mapSize.width = 2048;
             dirLight.shadow.mapSize.height = 2048;
@@ -552,173 +943,189 @@
             dirLight.shadow.bias = -0.0005;
             scene.add(dirLight);
 
-            // Rim Light Biru Elektrik untuk menegaskan siluet bodi
-            const rimLight1 = new THREE.SpotLight(0x38bdf8, 2.2, 25, Math.PI / 4, 0.5);
-            rimLight1.position.set(-7, 5, -6);
-            scene.add(rimLight1);
+            // Rim Lights Sano Orange & Cyber Cyan
+            const orangeRim = new THREE.SpotLight(0xff5500, 2.6, 25, Math.PI / 4, 0.5);
+            orangeRim.position.set(-7.5, 4.5, -5.5);
+            scene.add(orangeRim);
 
-            // Rim Light Hangat di sisi berlawanan
-            const rimLight2 = new THREE.SpotLight(0xf59e0b, 1.4, 25, Math.PI / 4, 0.5);
-            rimLight2.position.set(7, 4, -5);
-            scene.add(rimLight2);
+            const cyanRim = new THREE.SpotLight(0x00f0ff, 2.4, 25, Math.PI / 4, 0.5);
+            cyanRim.position.set(7.5, 4.5, -5.5);
+            scene.add(cyanRim);
         }
 
-        // ============================================================================
-        // 3. LINGKUNGAN GARASI STUDIO & TREK UJI COBA
-        // ============================================================================
-        function buildGarageEnvironment() {
+        function buildGarageBay67() {
             garageGroup = new THREE.Group();
 
-            // Lantai Studio Gelap Glossy (Reflektif)
-            const floorGeo = new THREE.CircleGeometry(28, 64);
-            const floorMat = new THREE.MeshStandardMaterial({
-                color: 0x0f141f,
-                metalness: 0.65,
-                roughness: 0.22
-            });
-            const floor = new THREE.Mesh(floorGeo, floorMat);
+            // Lantai Epoxy Reflektif dengan Grid Cyber
+            const floor = new THREE.Mesh(
+                new THREE.CircleGeometry(32, 64),
+                new THREE.MeshStandardMaterial({
+                    map: floorGridTexture,
+                    metalness: 0.72,
+                    roughness: 0.2
+                })
+            );
             floor.rotation.x = -Math.PI / 2;
             floor.receiveShadow = true;
             garageGroup.add(floor);
 
-            // Cincin LED Turntable di bawah kendaraan
-            const ringGeo = new THREE.RingGeometry(2.75, 2.85, 64);
-            const ringMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide });
-            const ring = new THREE.Mesh(ringGeo, ringMat);
-            ring.rotation.x = -Math.PI / 2;
-            ring.position.y = 0.005;
-            garageGroup.add(ring);
+            // Cincin Turntable Ganda (Orange & Cyan)
+            const ringOuter = new THREE.Mesh(
+                new THREE.RingGeometry(2.85, 2.94, 64),
+                new THREE.MeshBasicMaterial({ color: 0xff5500, side: THREE.DoubleSide })
+            );
+            ringOuter.rotation.x = -Math.PI / 2;
+            ringOuter.position.y = 0.006;
+            garageGroup.add(ringOuter);
+
+            const ringInner = new THREE.Mesh(
+                new THREE.RingGeometry(2.65, 2.70, 64),
+                new THREE.MeshBasicMaterial({ color: 0x00f0ff, side: THREE.DoubleSide })
+            );
+            ringInner.rotation.x = -Math.PI / 2;
+            ringInner.position.y = 0.006;
+            garageGroup.add(ringInner);
 
             // Platform Turntable
-            const padGeo = new THREE.CylinderGeometry(2.75, 2.82, 0.03, 64);
-            const padMat = new THREE.MeshStandardMaterial({
-                color: 0x161d2b,
-                metalness: 0.5,
-                roughness: 0.3
-            });
-            const pad = new THREE.Mesh(padGeo, padMat);
+            const pad = new THREE.Mesh(
+                new THREE.CylinderGeometry(2.84, 2.9, 0.03, 64),
+                new THREE.MeshStandardMaterial({ color: 0x131926, metalness: 0.6, roughness: 0.25 })
+            );
             pad.position.y = 0.015;
             pad.receiveShadow = true;
             garageGroup.add(pad);
 
-            // Panel Lampu Softbox Studio di Langit-langit
-            const softboxGeo = new THREE.PlaneGeometry(5.5, 1.4);
-            const softboxMat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe, side: THREE.DoubleSide });
-            const sb1 = new THREE.Mesh(softboxGeo, softboxMat);
-            sb1.position.set(0, 4.8, 0);
-            sb1.rotation.x = Math.PI / 2;
-            garageGroup.add(sb1);
+            // Lampu Plafon Heksagonal LED Studio
+            const hexRing = new THREE.Mesh(
+                new THREE.RingGeometry(2.2, 2.45, 6),
+                new THREE.MeshBasicMaterial({ color: 0xe0f2fe, side: THREE.DoubleSide })
+            );
+            hexRing.rotation.x = Math.PI / 2;
+            hexRing.position.y = 5.2;
+            garageGroup.add(hexRing);
 
-            // Pilar Dinding Garasi Futuristik
-            const pillarGeo = new THREE.BoxGeometry(0.4, 6, 0.4);
-            const pillarMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.7, roughness: 0.3 });
-            const stripGeo = new THREE.BoxGeometry(0.08, 5.2, 0.42);
-            const stripMat = new THREE.MeshBasicMaterial({ color: 0x0ea5e9 });
+            // Pilar & Rak Peralatan Garasi Bay 67
+            const pillarGeo = new THREE.BoxGeometry(0.45, 6.5, 0.45);
+            const pillarMat = new THREE.MeshStandardMaterial({ color: 0x182030, metalness: 0.75, roughness: 0.3 });
+            const stripOrange = new THREE.MeshBasicMaterial({ color: 0xff5500 });
+            const stripCyan = new THREE.MeshBasicMaterial({ color: 0x00f0ff });
 
-            for (let i = 0; i < 8; i++) {
-                const angle = (i / 8) * Math.PI * 2;
-                const radius = 11.5;
+            for (let i = 0; i < 10; i++) {
+                const angle = (i / 10) * Math.PI * 2;
+                const r = 12.5;
                 const pillar = new THREE.Mesh(pillarGeo, pillarMat);
-                pillar.position.set(Math.cos(angle) * radius, 3, Math.sin(angle) * radius);
-                pillar.lookAt(0, 3, 0);
+                pillar.position.set(Math.cos(angle) * r, 3.25, Math.sin(angle) * r);
+                pillar.lookAt(0, 3.25, 0);
 
-                const strip = new THREE.Mesh(stripGeo, stripMat);
-                pillar.add(strip);
+                const led = new THREE.Mesh(new THREE.BoxGeometry(0.08, 5.5, 0.47), i % 2 === 0 ? stripOrange : stripCyan);
+                pillar.add(led);
                 garageGroup.add(pillar);
             }
+
+            // Tool Cabinet Merah di Latar Belakang Garasi
+            const cabinet = new THREE.Mesh(
+                new THREE.BoxGeometry(2.2, 1.35, 0.75),
+                new THREE.MeshStandardMaterial({ color: 0xdc2626, metalness: 0.6, roughness: 0.25 })
+            );
+            cabinet.position.set(-5.5, 0.68, -6.5);
+            cabinet.rotation.y = 0.5;
+            garageGroup.add(cabinet);
 
             scene.add(garageGroup);
         }
 
-        function buildTestTrackEnvironment() {
+        function buildTestTrack() {
             trackGroup = new THREE.Group();
             trackGroup.visible = false;
 
-            // Aspal Trek Lurus & Area Bebas Luas
-            const roadTex = createAsphaltTexture();
-            const roadGeo = new THREE.PlaneGeometry(24, 900);
-            const roadMat = new THREE.MeshStandardMaterial({
-                map: roadTex,
-                roughness: 0.75,
-                metalness: 0.1
-            });
-            const road = new THREE.Mesh(roadGeo, roadMat);
+            const road = new THREE.Mesh(
+                new THREE.PlaneGeometry(26, 1000),
+                new THREE.MeshStandardMaterial({ map: createAsphaltTexture(), roughness: 0.78, metalness: 0.08 })
+            );
             road.rotation.x = -Math.PI / 2;
             road.receiveShadow = true;
             trackGroup.add(road);
 
-            // Area Tanah/Rumput Gelap di Samping Jalan
-            const groundGeo = new THREE.PlaneGeometry(600, 900);
-            const groundMat = new THREE.MeshStandardMaterial({ color: 0x0d131a, roughness: 0.9 });
-            const ground = new THREE.Mesh(groundGeo, groundMat);
+            const ground = new THREE.Mesh(
+                new THREE.PlaneGeometry(600, 1000),
+                new THREE.MeshStandardMaterial({ color: 0x090d14, roughness: 0.92 })
+            );
             ground.rotation.x = -Math.PI / 2;
             ground.position.y = -0.02;
             trackGroup.add(ground);
 
-            // Pembatas Jalan (Barrier Merah-Putih) & Lampu Jalan
-            const barrierGeo = new THREE.BoxGeometry(0.6, 0.85, 6);
-            const redMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.4 });
-            const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 });
-            const poleGeo = new THREE.CylinderGeometry(0.08, 0.1, 6.5, 8);
+            const barrierGeo = new THREE.BoxGeometry(0.65, 0.9, 6);
+            const orangeMat = new THREE.MeshStandardMaterial({ color: 0xff5500, roughness: 0.4 });
+            const darkMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4 });
+            const poleGeo = new THREE.CylinderGeometry(0.08, 0.1, 6.8, 8);
             const poleMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.8 });
-            const bulbMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+            const bulbMat = new THREE.MeshBasicMaterial({ color: 0x00f0ff });
 
-            for (let z = -420; z <= 420; z += 12) {
-                const isRed = Math.abs(z / 12) % 2 === 0;
-                const mat = isRed ? redMat : whiteMat;
+            for (let z = -460; z <= 460; z += 12) {
+                const mat = Math.abs(z / 12) % 2 === 0 ? orangeMat : darkMat;
+                [-13.3, 13.3].forEach(bx => {
+                    const b = new THREE.Mesh(barrierGeo, mat);
+                    b.position.set(bx, 0.45, z);
+                    b.castShadow = true;
+                    trackGroup.add(b);
+                });
 
-                const leftB = new THREE.Mesh(barrierGeo, mat);
-                leftB.position.set(-12.3, 0.42, z);
-                leftB.castShadow = true;
-                leftB.receiveShadow = true;
-                trackGroup.add(leftB);
-
-                const rightB = new THREE.Mesh(barrierGeo, mat);
-                rightB.position.set(12.3, 0.42, z);
-                rightB.castShadow = true;
-                rightB.receiveShadow = true;
-                trackGroup.add(rightB);
-
-                // Tiang lampu setiap 36 meter
                 if (z % 36 === 0) {
-                    [-13.2, 13.2].forEach(sideX => {
+                    [-14.2, 14.2].forEach(px => {
                         const pole = new THREE.Mesh(poleGeo, poleMat);
-                        pole.position.set(sideX, 3.25, z);
-                        const lightHead = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.15, 0.3), bulbMat);
-                        lightHead.position.set(sideX < 0 ? 0.6 : -0.6, 3.2, 0);
-                        pole.add(lightHead);
+                        pole.position.set(px, 3.4, z);
+                        const lamp = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.14, 0.28), bulbMat);
+                        lamp.position.set(px < 0 ? 0.65 : -0.65, 3.3, 0);
+                        pole.add(lamp);
                         trackGroup.add(pole);
                     });
                 }
             }
 
-            // Gedung Siluet Kota Malam di Kejauhan untuk Referensi Kecepatan
-            const bldgMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.5, metalness: 0.4 });
-            for (let i = 0; i < 50; i++) {
-                const h = 12 + Math.random() * 35;
-                const w = 8 + Math.random() * 12;
-                const bGeo = new THREE.BoxGeometry(w, h, w);
-                const bMesh = new THREE.Mesh(bGeo, bldgMat);
+            // Gedung Skyline Malam
+            const bldgMat = new THREE.MeshStandardMaterial({ color: 0x0f1624, roughness: 0.5, metalness: 0.5 });
+            for (let i = 0; i < 55; i++) {
+                const h = 15 + Math.random() * 42;
+                const w = 9 + Math.random() * 14;
+                const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, w), bldgMat);
                 const side = i % 2 === 0 ? -1 : 1;
-                bMesh.position.set(side * (26 + Math.random() * 45), h / 2, -400 + i * 17);
-                trackGroup.add(bMesh);
+                b.position.set(side * (28 + Math.random() * 50), h / 2, -450 + i * 17);
+                trackGroup.add(b);
             }
 
             scene.add(trackGroup);
         }
 
         // ============================================================================
-        // 4. PEMBANGUNAN MODEL 3D MOBIL SPORT (MODULAR & DETAIL PBR)
+        // 4. MATERIAL PBR & PEMBANGUNAN MODEL MOBIL SUPERCAR GT-R67
         // ============================================================================
-        function getPaintMaterial(colorHex, finishType) {
-            const mat = new THREE.MeshPhysicalMaterial({
-                color: new THREE.Color(colorHex),
-                metalness: finishType === 'metallic' ? 0.72 : (finishType === 'matte' ? 0.15 : 0.25),
-                roughness: finishType === 'metallic' ? 0.18 : (finishType === 'matte' ? 0.68 : 0.12),
-                clearcoat: finishType === 'matte' ? 0.05 : 1.0,
+        function createPaintMaterial(hex, finish) {
+            if (finish === 'chrome') {
+                return new THREE.MeshPhysicalMaterial({
+                    color: new THREE.Color(hex),
+                    metalness: 0.96,
+                    roughness: 0.08,
+                    clearcoat: 1.0,
+                    clearcoatRoughness: 0.04
+                });
+            }
+            if (finish === 'chameleon') {
+                return new THREE.MeshPhysicalMaterial({
+                    color: new THREE.Color(hex),
+                    metalness: 0.82,
+                    roughness: 0.15,
+                    clearcoat: 1.0,
+                    sheen: 1.0,
+                    sheenColor: new THREE.Color(0x00f0ff)
+                });
+            }
+            return new THREE.MeshPhysicalMaterial({
+                color: new THREE.Color(hex),
+                metalness: finish === 'metallic' ? 0.74 : (finish === 'matte' ? 0.14 : 0.24),
+                roughness: finish === 'metallic' ? 0.18 : (finish === 'matte' ? 0.68 : 0.12),
+                clearcoat: finish === 'matte' ? 0.05 : 1.0,
                 clearcoatRoughness: 0.08
             });
-            return mat;
         }
 
         function buildCarModel() {
@@ -726,494 +1133,668 @@
             carRoot = new THREE.Group();
             carWheels = [];
             carFrontPivots = [];
+            carFlameMeshes = [];
 
             const cfg = vehicleConfigs.car;
-            const bodyMat = getPaintMaterial(cfg.paintColor, cfg.paintFinish);
-            const carbonMat = new THREE.MeshStandardMaterial({
-                map: carbonTexture,
-                roughness: 0.25,
-                metalness: 0.4
-            });
-            const darkTrimMat = new THREE.MeshStandardMaterial({ color: 0x111317, roughness: 0.5, metalness: 0.5 });
+            const bodyMat = createPaintMaterial(cfg.paintColor, cfg.paintFinish);
+            const carbonMat = new THREE.MeshStandardMaterial({ map: carbonTexture, roughness: 0.24, metalness: 0.42 });
+            const darkMat = new THREE.MeshStandardMaterial({ color: 0x101216, roughness: 0.5, metalness: 0.5 });
             const glassMat = new THREE.MeshPhysicalMaterial({
-                color: 0x090d16,
-                metalness: 0.1,
-                roughness: 0.05,
-                transmission: 0.35,
-                transparent: true,
-                opacity: 0.88
+                color: 0x080c14, metalness: 0.1, roughness: 0.05,
+                transparent: true, opacity: cfg.roof === 'rollcage' ? 0.52 : 0.86
             });
 
-            // Grup Sasis (dipengaruhi oleh ketinggian suspensi)
-            const chassisGroup = new THREE.Group();
-            chassisGroup.position.y = 0.36 + cfg.suspension;
+            // Ketinggian suspensi
+            const rideOffset = cfg.suspension === 'lifted' ? 0.08 : (cfg.suspension === 'stock' ? 0 : -0.07);
+            const chassis = new THREE.Group();
+            chassis.position.y = 0.36 + rideOffset;
 
-            // 1. Sasis Bawah & Side Skirts
-            const lowerBody = new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.44, 4.35), bodyMat);
-            lowerBody.position.y = 0.22;
-            lowerBody.castShadow = true;
-            lowerBody.receiveShadow = true;
-            chassisGroup.add(lowerBody);
+            // 1. Sasis Utama & Side Skirts
+            const mainBody = new THREE.Mesh(new THREE.BoxGeometry(1.96, 0.44, 4.38), bodyMat);
+            mainBody.position.y = 0.22;
+            mainBody.castShadow = true;
+            mainBody.receiveShadow = true;
+            chassis.add(mainBody);
 
-            // Side Skirt Karbon
-            const skirtGeo = new THREE.BoxGeometry(2.04, 0.08, 2.5);
-            const skirt = new THREE.Mesh(skirtGeo, carbonMat);
-            skirt.position.set(0, 0.03, 0);
-            chassisGroup.add(skirt);
+            const sideSkirt = new THREE.Mesh(new THREE.BoxGeometry(2.08, 0.07, 2.55), carbonMat);
+            sideSkirt.position.set(0, 0.02, 0);
+            chassis.add(sideSkirt);
 
-            // 2. Kabin / Atap Aerodinamis (Fastback Coupe)
+            // 2. Widebody Overfenders (Fender Flare Berbaut)
+            if (cfg.widebody === 'riveted') {
+                const flareGeo = new THREE.BoxGeometry(0.14, 0.28, 0.92);
+                [
+                    { x: -1.01, z: 1.36 }, { x: 1.01, z: 1.36 },
+                    { x: -1.03, z: -1.36 }, { x: 1.03, z: -1.36 }
+                ].forEach(fp => {
+                    const flare = new THREE.Mesh(flareGeo, bodyMat);
+                    flare.position.set(fp.x, 0.22, fp.z);
+                    flare.castShadow = true;
+                    chassis.add(flare);
+                });
+            }
+
+            // 3. Kabin, Atap & Rollcage
             const cabinGeo = new THREE.CylinderGeometry(0.76, 1.05, 2.15, 4);
             cabinGeo.rotateY(Math.PI / 4);
             cabinGeo.scale(1.18, 0.55, 1.45);
             const cabin = new THREE.Mesh(cabinGeo, glassMat);
             cabin.position.set(0, 0.64, -0.15);
-            cabin.castShadow = true;
-            chassisGroup.add(cabin);
+            chassis.add(cabin);
 
-            // Pilar Atap Sejajar Warna Bodi
-            const roofPanel = new THREE.Mesh(new THREE.BoxGeometry(1.26, 0.06, 1.35), bodyMat);
+            const roofMat = cfg.roof === 'carbon_scoop' ? carbonMat : bodyMat;
+            const roofPanel = new THREE.Mesh(new THREE.BoxGeometry(1.26, 0.06, 1.35), roofMat);
             roofPanel.position.set(0, 0.85, -0.18);
             roofPanel.castShadow = true;
-            chassisGroup.add(roofPanel);
+            chassis.add(roofPanel);
 
-            // Spion Samping Karbon
-            [-1.04, 1.04].forEach(sx => {
-                const mirror = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.1, 0.16), carbonMat);
-                mirror.position.set(sx, 0.58, 0.62);
-                chassisGroup.add(mirror);
+            if (cfg.roof === 'carbon_scoop') {
+                const scoop = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.1, 0.55), carbonMat);
+                scoop.position.set(0, 0.9, -0.05);
+                chassis.add(scoop);
+            } else if (cfg.roof === 'rollcage') {
+                const cageMat = new THREE.MeshStandardMaterial({ color: 0xff5500, metalness: 0.7, roughness: 0.2 });
+                [-0.45, 0.45].forEach(cx => {
+                    const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.1, 8), cageMat);
+                    bar.position.set(cx, 0.62, -0.35);
+                    bar.rotation.x = 0.45;
+                    chassis.add(bar);
+                });
+            }
+
+            // Spion Karbon
+            [-1.05, 1.05].forEach(mx => {
+                const mirror = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.09, 0.16), carbonMat);
+                mirror.position.set(mx, 0.58, 0.62);
+                chassis.add(mirror);
             });
 
-            // 3. KAP MESIN (HOOD) - Kustomisasi
-            const hoodMat = cfg.hood === 'carbon' ? carbonMat : bodyMat;
-            const hoodMesh = new THREE.Mesh(new THREE.BoxGeometry(1.76, 0.07, 1.45), hoodMat);
-            hoodMesh.position.set(0, 0.46, 1.35);
-            hoodMesh.rotation.x = 0.06;
-            hoodMesh.castShadow = true;
-            chassisGroup.add(hoodMesh);
+            // 4. Kap Mesin (Hood)
+            const hoodMat = cfg.hood === 'carbon_vent' ? carbonMat : bodyMat;
+            const hood = new THREE.Mesh(new THREE.BoxGeometry(1.76, 0.07, 1.46), hoodMat);
+            hood.position.set(0, 0.46, 1.36);
+            hood.rotation.x = 0.06;
+            hood.castShadow = true;
+            chassis.add(hood);
 
-            if (cfg.hood === 'vented' || cfg.hood === 'carbon') {
-                // Lubang Ventilasi Udara (Hood Scoop / Vents)
+            if (cfg.hood === 'vented' || cfg.hood === 'carbon_vent') {
                 [-0.42, 0.42].forEach(vx => {
-                    const vent = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.05, 0.55), darkTrimMat);
-                    vent.position.set(vx, 0.49, 1.35);
+                    const vent = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.05, 0.58), darkMat);
+                    vent.position.set(vx, 0.49, 1.36);
                     vent.rotation.x = 0.06;
-                    chassisGroup.add(vent);
+                    chassis.add(vent);
                 });
             }
 
-            // 4. BUMPER DEPAN & SPLITTER - Kustomisasi
-            const frontBumper = new THREE.Mesh(new THREE.BoxGeometry(1.96, 0.36, 0.45), bodyMat);
-            frontBumper.position.set(0, 0.2, 2.22);
+            // 5. Bumper Depan, Intercooler & Lampu DRL
+            const frontBumper = new THREE.Mesh(new THREE.BoxGeometry(1.98, 0.36, 0.46), bodyMat);
+            frontBumper.position.set(0, 0.2, 2.24);
             frontBumper.castShadow = true;
-            chassisGroup.add(frontBumper);
+            chassis.add(frontBumper);
 
-            // Grille Radiator Hitam Agresif
-            const grille = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.22, 0.1), darkTrimMat);
-            grille.position.set(0, 0.17, 2.42);
-            chassisGroup.add(grille);
+            const grille = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.24, 0.12), darkMat);
+            grille.position.set(0, 0.17, 2.43);
+            chassis.add(grille);
 
-            // Lampu Depan LED DRL Tajam
-            const ledMat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe });
+            // Lampu Utama DRL Kustom
+            const drlMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(cfg.drlColor) });
             [-0.72, 0.72].forEach(lx => {
-                const hl = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.08, 0.12), ledMat);
-                hl.position.set(lx, 0.33, 2.38);
+                const hl = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.08, 0.12), drlMat);
+                hl.position.set(lx, 0.33, 2.4);
                 hl.rotation.y = lx > 0 ? -0.22 : 0.22;
-                chassisGroup.add(hl);
+                chassis.add(hl);
             });
 
-            if (cfg.frontBumper === 'splitter' || cfg.frontBumper === 'gt') {
-                const splitter = new THREE.Mesh(new THREE.BoxGeometry(2.08, 0.04, 0.55), carbonMat);
-                splitter.position.set(0, 0.02, 2.35);
-                chassisGroup.add(splitter);
+            if (cfg.frontBumper === 'splitter' || cfg.frontBumper === 'timeattack') {
+                const splitter = new THREE.Mesh(new THREE.BoxGeometry(2.14, 0.04, 0.58), carbonMat);
+                splitter.position.set(0, 0.02, 2.38);
+                chassis.add(splitter);
             }
-            if (cfg.frontBumper === 'gt') {
-                // Canards Aero di sisi bumper depan
-                [-1.02, 1.02].forEach(cx => {
-                    const canard = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.03, 0.32), carbonMat);
-                    canard.position.set(cx, 0.18, 2.22);
-                    canard.rotation.z = cx > 0 ? -0.35 : 0.35;
-                    chassisGroup.add(canard);
+            if (cfg.frontBumper === 'timeattack') {
+                // Intercooler Silver Terlihat + Twin Canards
+                const ic = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.95, 0.18, 0.08),
+                    new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.9, roughness: 0.2 })
+                );
+                ic.position.set(0, 0.16, 2.46);
+                chassis.add(ic);
+
+                [-1.04, 1.04].forEach(cx => {
+                    const c1 = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.03, 0.34), carbonMat);
+                    c1.position.set(cx, 0.22, 2.24);
+                    c1.rotation.z = cx > 0 ? -0.35 : 0.35;
+                    chassis.add(c1);
                 });
             }
 
-            // 5. SPOILER / WING BELAKANG - Kustomisasi
+            // 6. Spoiler / Wing Belakang & Drag Parachute
             if (cfg.rearSpoiler === 'ducktail') {
-                const duck = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.14, 0.24), carbonMat);
-                duck.position.set(0, 0.52, -2.12);
+                const duck = new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.15, 0.25), carbonMat);
+                duck.position.set(0, 0.52, -2.14);
                 duck.rotation.x = -0.35;
-                duck.castShadow = true;
-                chassisGroup.add(duck);
-            } else if (cfg.rearSpoiler === 'gtwing') {
-                // Tiang Swan-Neck
-                [-0.58, 0.58].forEach(sx => {
-                    const strut = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.36, 0.22), darkTrimMat);
-                    strut.position.set(sx, 0.62, -2.02);
-                    chassisGroup.add(strut);
+                chassis.add(duck);
+            } else if (cfg.rearSpoiler === 'gtwing' || cfg.rearSpoiler === 'drag') {
+                [-0.6, 0.6].forEach(sx => {
+                    const strut = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.38, 0.22), darkMat);
+                    strut.position.set(sx, 0.63, -2.04);
+                    chassis.add(strut);
                 });
-                // Bilah Sayap Karbon Lebar
-                const wingBlade = new THREE.Mesh(new THREE.BoxGeometry(2.06, 0.05, 0.34), carbonMat);
-                wingBlade.position.set(0, 0.81, -2.08);
-                wingBlade.rotation.x = -0.12;
-                wingBlade.castShadow = true;
-                chassisGroup.add(wingBlade);
-                // Endplates Sayap
-                [-1.03, 1.03].forEach(ex => {
-                    const ep = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.24, 0.42), carbonMat);
-                    ep.position.set(ex, 0.81, -2.08);
-                    chassisGroup.add(ep);
+                const blade = new THREE.Mesh(new THREE.BoxGeometry(2.12, 0.05, 0.36), carbonMat);
+                blade.position.set(0, 0.83, -2.1);
+                blade.rotation.x = -0.14;
+                blade.castShadow = true;
+                chassis.add(blade);
+                [-1.06, 1.06].forEach(ex => {
+                    const ep = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.26, 0.44), carbonMat);
+                    ep.position.set(ex, 0.83, -2.1);
+                    chassis.add(ep);
                 });
+
+                if (cfg.rearSpoiler === 'drag') {
+                    // Tabung Parasut Drag di Bumper Belakang
+                    const chutePack = new THREE.Mesh(
+                        new THREE.BoxGeometry(0.28, 0.22, 0.24),
+                        new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.6 })
+                    );
+                    chutePack.position.set(0, 0.28, -2.32);
+                    chassis.add(chutePack);
+                }
             }
 
-            // Lampu Belakang LED Bar Merah
-            const tailLedMat = new THREE.MeshBasicMaterial({ color: 0xff1e42 });
-            const tailBar = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.08, 0.08), tailLedMat);
-            tailBar.position.set(0, 0.36, -2.18);
-            chassisGroup.add(tailBar);
+            // Stoplamp LED Bar & Diffuser
+            const tailBar = new THREE.Mesh(
+                new THREE.BoxGeometry(1.8, 0.08, 0.08),
+                new THREE.MeshBasicMaterial({ color: 0xff1e42 })
+            );
+            tailBar.position.set(0, 0.36, -2.2);
+            chassis.add(tailBar);
 
-            // Diffuser Belakang
-            const diffuser = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.18, 0.25), darkTrimMat);
-            diffuser.position.set(0, 0.09, -2.15);
-            chassisGroup.add(diffuser);
+            const diffuser = new THREE.Mesh(new THREE.BoxGeometry(1.68, 0.18, 0.26), darkMat);
+            diffuser.position.set(0, 0.09, -2.18);
+            chassis.add(diffuser);
 
-            // 6. KNALPOT (EXHAUST) - Kustomisasi
-            const buildExhaustTip = (xPos, isTitanium) => {
+            // 7. Sistem Knalpot + Flame Mesh (Api Knalpot saat Nitro / Geber)
+            const addExhaustWithFlame = (xPos, radius, isTitanium) => {
                 const exMat = new THREE.MeshStandardMaterial({
                     color: isTitanium ? 0x38bdf8 : 0xe2e8f0,
-                    metalness: 0.92,
-                    roughness: 0.15
+                    metalness: 0.94,
+                    roughness: 0.14
                 });
-                const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.32, 16), exMat);
+                const pipe = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, 0.34, 16), exMat);
                 pipe.rotation.x = Math.PI / 2;
-                pipe.position.set(xPos, 0.09, -2.26);
-                chassisGroup.add(pipe);
+                pipe.position.set(xPos, 0.09, -2.28);
+                chassis.add(pipe);
+
+                const flame = new THREE.Mesh(
+                    new THREE.ConeGeometry(radius * 0.95, 0.55, 12),
+                    new THREE.MeshBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.85 })
+                );
+                flame.rotation.x = -Math.PI / 2;
+                flame.position.set(xPos, 0.09, -2.68);
+                flame.visible = false;
+                chassis.add(flame);
+                carFlameMeshes.push(flame);
             };
 
-            if (cfg.exhaust === 'single') {
-                buildExhaustTip(0.55, false);
-            } else if (cfg.exhaust === 'dual_chrome') {
-                buildExhaustTip(-0.55, false);
-                buildExhaustTip(0.55, false);
-            } else if (cfg.exhaust === 'dual_titanium') {
-                buildExhaustTip(-0.62, true);
-                buildExhaustTip(-0.44, true);
-                buildExhaustTip(0.44, true);
-                buildExhaustTip(0.62, true);
+            if (cfg.exhaust === 'dual_stock') {
+                addExhaustWithFlame(-0.55, 0.06, false);
+                addExhaustWithFlame(0.55, 0.06, false);
+            } else if (cfg.exhaust === 'quad_titanium') {
+                [-0.64, -0.46, 0.46, 0.64].forEach(x => addExhaustWithFlame(x, 0.055, true));
+            } else {
+                addExhaustWithFlame(-0.56, 0.095, true);
+                addExhaustWithFlame(0.56, 0.095, true);
             }
 
-            // 7. NEON UNDERGLOW
+            // 8. Neon Underglow
             if (cfg.neonColor) {
-                const nColor = new THREE.Color(cfg.neonColor);
-                neonLightCar = new THREE.PointLight(nColor, 2.5, 4.5);
-                neonLightCar.position.set(0, 0.05, 0);
-                chassisGroup.add(neonLightCar);
+                const nc = new THREE.Color(cfg.neonColor);
+                const light = new THREE.PointLight(nc, 2.8, 4.8);
+                light.position.set(0, 0.05, 0);
+                chassis.add(light);
 
-                const neonStripMat = new THREE.MeshBasicMaterial({ color: nColor });
-                neonMeshCar = new THREE.Mesh(new THREE.PlaneGeometry(1.75, 3.6), neonStripMat);
-                neonMeshCar.rotation.x = Math.PI / 2;
-                neonMeshCar.position.set(0, -0.01, 0);
-                chassisGroup.add(neonMeshCar);
+                const strip = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 3.7), new THREE.MeshBasicMaterial({ color: nc }));
+                strip.rotation.x = Math.PI / 2;
+                strip.position.set(0, -0.01, 0);
+                chassis.add(strip);
             }
 
-            carRoot.add(chassisGroup);
+            carRoot.add(chassis);
 
-            // 8. EMPAT RODA, VELG & CAKRAM REM
-            const wheelPositions = [
-                { x: -0.94, z: 1.36, isFront: true },
-                { x: 0.94, z: 1.36, isFront: true },
-                { x: -0.96, z: -1.36, isFront: false },
-                { x: 0.96, z: -1.36, isFront: false }
+            // 9. Empat Roda + Kaliper Rem + Camber Stance
+            const camberRad = cfg.suspension === 'camber' ? 0.16 : 0;
+            const wheelCoords = [
+                { x: -0.96, z: 1.36, isFront: true, side: -1 },
+                { x: 0.96, z: 1.36, isFront: true, side: 1 },
+                { x: -0.98, z: -1.36, isFront: false, side: -1 },
+                { x: 0.98, z: -1.36, isFront: false, side: 1 }
             ];
 
-            wheelPositions.forEach(pos => {
+            wheelCoords.forEach(wc => {
                 const pivot = new THREE.Group();
-                pivot.position.set(pos.x, 0.36, pos.z);
+                pivot.position.set(wc.x, 0.36, wc.z);
 
-                const wheelGroup = createDetailedWheel(0.36, 0.27, cfg.rimStyle, cfg.rimColor);
-                pivot.add(wheelGroup);
+                const camberHolder = new THREE.Group();
+                camberHolder.rotation.z = wc.side * camberRad;
+
+                const wGroup = createCarWheel(0.36, 0.28, cfg.rimStyle, cfg.rimColor, cfg.caliperColor);
+                camberHolder.add(wGroup);
+                pivot.add(camberHolder);
                 carRoot.add(pivot);
 
-                carWheels.push(wheelGroup);
-                if (pos.isFront) carFrontPivots.push(pivot);
+                carWheels.push(wGroup);
+                if (wc.isFront) carFrontPivots.push(pivot);
             });
 
             scene.add(carRoot);
         }
 
-        function createDetailedWheel(radius, width, style, rimColorHex) {
-            const group = new THREE.Group();
-
-            // Ban Karet
+        function createCarWheel(radius, width, style, rimHex, caliperHex) {
+            const g = new THREE.Group();
             const tireGeo = new THREE.CylinderGeometry(radius, radius, width, 32);
             tireGeo.rotateZ(Math.PI / 2);
-            const tireMat = new THREE.MeshStandardMaterial({ color: 0x121417, roughness: 0.82, metalness: 0.05 });
-            const tire = new THREE.Mesh(tireGeo, tireMat);
+            const tire = new THREE.Mesh(tireGeo, new THREE.MeshStandardMaterial({ color: 0x111317, roughness: 0.82 }));
             tire.castShadow = true;
-            group.add(tire);
+            g.add(tire);
 
-            // Velg Luar (Barrel)
-            const rimMat = new THREE.MeshStandardMaterial({
-                color: new THREE.Color(rimColorHex),
-                metalness: 0.85,
-                roughness: 0.2
-            });
+            const rimMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(rimHex), metalness: 0.88, roughness: 0.18 });
             const barrelGeo = new THREE.CylinderGeometry(radius * 0.72, radius * 0.72, width * 1.02, 28);
             barrelGeo.rotateZ(Math.PI / 2);
-            const barrel = new THREE.Mesh(barrelGeo, rimMat);
-            group.add(barrel);
+            g.add(new THREE.Mesh(barrelGeo, rimMat));
 
-            // Piringan Cakram Rem (Brake Rotor)
-            const rotorMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.9, roughness: 0.3 });
+            // Cakram Rem & Kaliper Brembo
             const rotorGeo = new THREE.CylinderGeometry(radius * 0.56, radius * 0.56, width * 0.4, 24);
             rotorGeo.rotateZ(Math.PI / 2);
-            group.add(new THREE.Mesh(rotorGeo, rotorMat));
+            g.add(new THREE.Mesh(rotorGeo, new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.9, roughness: 0.3 })));
 
-            // Jari-jari Velg sesuai gaya (Spoke Style)
-            const spokeCount = style === 'spoke5' ? 5 : (style === 'mesh' ? 10 : 6);
-            for (let i = 0; i < spokeCount; i++) {
-                const angle = (i / spokeCount) * Math.PI * 2;
-                const spokeGeo = new THREE.BoxGeometry(width * 1.05, style === 'deepdish' ? 0.055 : 0.032, radius * 1.35);
-                const spoke = new THREE.Mesh(spokeGeo, rimMat);
-                spoke.rotation.x = angle;
-                group.add(spoke);
+            const caliper = new THREE.Mesh(
+                new THREE.BoxGeometry(width * 0.55, 0.14, 0.11),
+                new THREE.MeshStandardMaterial({ color: new THREE.Color(caliperHex), metalness: 0.5, roughness: 0.25 })
+            );
+            caliper.position.set(0, 0.12, 0.12);
+            g.add(caliper);
+
+            if (style === 'turbofan') {
+                const discGeo = new THREE.CylinderGeometry(radius * 0.68, radius * 0.68, width * 1.04, 24);
+                discGeo.rotateZ(Math.PI / 2);
+                g.add(new THREE.Mesh(discGeo, rimMat));
+            } else {
+                const count = style === 'spoke5' ? 5 : (style === 'mesh' ? 10 : 6);
+                for (let i = 0; i < count; i++) {
+                    const sp = new THREE.Mesh(
+                        new THREE.BoxGeometry(width * 1.05, style === 'deepdish' ? 0.055 : 0.032, radius * 1.36),
+                        rimMat
+                    );
+                    sp.rotation.x = (i / count) * Math.PI * 2;
+                    g.add(sp);
+                }
             }
-
-            return group;
+            return g;
         }
 
         // ============================================================================
-        // 5. PEMBANGUNAN MODEL 3D MOTOR SUPERBIKE (MODULAR & DETAIL PBR)
+        // 5. PEMBANGUNAN MODEL MOTOR SUPERBIKE SANO RR-67
         // ============================================================================
         function buildBikeModel() {
             if (bikeRoot) scene.remove(bikeRoot);
             bikeRoot = new THREE.Group();
+            bikeFlameMeshes = [];
 
             const cfg = vehicleConfigs.bike;
-            const fairingMat = getPaintMaterial(cfg.fairingColor, cfg.fairingFinish);
-            const carbonMat = new THREE.MeshStandardMaterial({ map: carbonTexture, roughness: 0.25, metalness: 0.4 });
-            const frameMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.75, roughness: 0.35 });
-            const forkMat = new THREE.MeshStandardMaterial({
-                color: new THREE.Color(cfg.forkColor),
-                metalness: 0.88,
-                roughness: 0.18
-            });
+            const fairingMat = createPaintMaterial(cfg.fairingColor, cfg.fairingFinish);
+            const carbonMat = new THREE.MeshStandardMaterial({ map: carbonTexture, roughness: 0.24, metalness: 0.42 });
+            const frameMat = new THREE.MeshStandardMaterial({ color: 0x1a202c, metalness: 0.78, roughness: 0.32 });
+            const forkMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(cfg.forkColor), metalness: 0.9, roughness: 0.16 });
 
-            // 1. Mesin & Rangka Utama (Twin-Spar Frame)
-            const engineBlock = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.44, 0.58), frameMat);
-            engineBlock.position.set(0, 0.48, 0.02);
-            engineBlock.castShadow = true;
-            bikeRoot.add(engineBlock);
+            // 1. Mesin & Rangka Twin-Spar
+            const engine = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.44, 0.6), frameMat);
+            engine.position.set(0, 0.48, 0.02);
+            engine.castShadow = true;
+            bikeRoot.add(engine);
 
-            // Tangki Bahan Bakar Berotot
-            const tankGeo = new THREE.BoxGeometry(0.44, 0.28, 0.65);
-            const tank = new THREE.Mesh(tankGeo, fairingMat);
-            tank.position.set(0, 0.86, 0.15);
+            // Tangki Bahan Bakar
+            const tank = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.28, 0.66), fairingMat);
+            tank.position.set(0, 0.87, 0.15);
             tank.rotation.x = -0.15;
             tank.castShadow = true;
             bikeRoot.add(tank);
 
-            // 2. Fairing Samping & Cowling Depan Aerodinamis
-            const frontCowl = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.36, 0.56), fairingMat);
-            frontCowl.position.set(0, 0.78, 0.64);
-            frontCowl.rotation.x = 0.28;
-            frontCowl.castShadow = true;
-            bikeRoot.add(frontCowl);
+            // 2. Fairing Depan, Samping & Belly Pan
+            const cowl = new THREE.Mesh(new THREE.BoxGeometry(0.47, 0.36, 0.58), fairingMat);
+            cowl.position.set(0, 0.78, 0.65);
+            cowl.rotation.x = 0.28;
+            cowl.castShadow = true;
+            bikeRoot.add(cowl);
 
-            // Side Fairings Kiri & Kanan
-            [-0.23, 0.23].forEach(fx => {
-                const sideF = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.46, 0.78), fairingMat);
+            [-0.24, 0.24].forEach(fx => {
+                const sideF = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.46, 0.8), fairingMat);
                 sideF.position.set(fx, 0.56, 0.32);
                 sideF.castShadow = true;
                 bikeRoot.add(sideF);
             });
 
-            // Lampu Utama LED Agresif
-            const hlMat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe });
+            if (cfg.bellyPan === 'carbon_race') {
+                const belly = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.16, 0.88), carbonMat);
+                belly.position.set(0, 0.24, 0.12);
+                bikeRoot.add(belly);
+            }
+
+            // Lampu Angel-Eye DRL
+            const drlMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(cfg.drlColor) });
             [-0.12, 0.12].forEach(hx => {
-                const hl = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.05, 0.08), hlMat);
-                hl.position.set(hx, 0.72, 0.91);
+                const hl = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.055, 0.08), drlMat);
+                hl.position.set(hx, 0.72, 0.93);
                 hl.rotation.y = hx > 0 ? -0.25 : 0.25;
                 bikeRoot.add(hl);
             });
 
-            // 3. VISOR DEPAN (WINDSCREEN) - Kustomisasi
-            const visorColor = cfg.windscreen === 'clear' ? 0xe2e8f0 : (cfg.windscreen === 'iridium' ? 0x0ea5e9 : 0x090d16);
+            // 3. Visor Windscreen & MotoGP Winglets
+            const visorMap = { clear: 0xe2e8f0, smoke: 0x090d16, iridium: 0x00f0ff, gold: 0xfacc15 };
             const visorMat = new THREE.MeshPhysicalMaterial({
-                color: visorColor,
-                metalness: cfg.windscreen === 'iridium' ? 0.8 : 0.1,
+                color: visorMap[cfg.windscreen],
+                metalness: cfg.windscreen === 'clear' ? 0.1 : 0.85,
                 roughness: 0.05,
                 transparent: true,
-                opacity: cfg.windscreen === 'clear' ? 0.45 : 0.85
+                opacity: cfg.windscreen === 'clear' ? 0.45 : 0.88
             });
-            const visor = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.28, 0.04), visorMat);
-            visor.position.set(0, 1.02, 0.66);
+            const visor = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.29, 0.04), visorMat);
+            visor.position.set(0, 1.03, 0.67);
             visor.rotation.x = -0.68;
             bikeRoot.add(visor);
 
-            // 4. JOK & TAIL COWL - Kustomisasi
-            const seatMat = new THREE.MeshStandardMaterial({ color: 0x111317, roughness: 0.85 });
-            const riderSeat = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.09, 0.45), seatMat);
-            riderSeat.position.set(0, 0.76, -0.32);
-            riderSeat.rotation.x = 0.12;
-            bikeRoot.add(riderSeat);
+            if (cfg.winglets !== 'none') {
+                const tiers = cfg.winglets === 'triple' ? [0.76, 0.66, 0.56] : [0.72];
+                tiers.forEach((wy, idx) => {
+                    [-0.33, 0.33].forEach(wx => {
+                        const w = new THREE.Mesh(new THREE.BoxGeometry(0.2 - idx * 0.02, 0.028, 0.22), carbonMat);
+                        w.position.set(wx, wy, 0.62 - idx * 0.06);
+                        w.rotation.z = wx > 0 ? -0.18 : 0.18;
+                        bikeRoot.add(w);
+                    });
+                });
+            }
 
-            // Buntut (Tail Section)
-            const tailBase = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.16, 0.56), fairingMat);
-            tailBase.position.set(0, 0.85, -0.74);
-            tailBase.rotation.x = 0.24;
-            tailBase.castShadow = true;
-            bikeRoot.add(tailBase);
+            // 4. Jok & Buntut (Tail Section)
+            const seatMat = new THREE.MeshStandardMaterial({ color: 0x111317, roughness: 0.85 });
+            const seat = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.09, 0.45), seatMat);
+            seat.position.set(0, 0.76, -0.32);
+            seat.rotation.x = 0.12;
+            bikeRoot.add(seat);
+
+            const tail = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.16, 0.56), fairingMat);
+            tail.position.set(0, 0.85, -0.74);
+            tail.rotation.x = 0.24;
+            bikeRoot.add(tail);
 
             if (cfg.tailCowl === 'tandem') {
                 const pillion = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.07, 0.32), seatMat);
                 pillion.position.set(0, 0.93, -0.72);
                 pillion.rotation.x = 0.24;
                 bikeRoot.add(pillion);
-            } else if (cfg.tailCowl === 'winglet') {
-                // Winglet MotoGP di fairing depan & buntut
-                [-0.32, 0.32].forEach(wx => {
-                    const winglet = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.03, 0.22), carbonMat);
-                    winglet.position.set(wx, 0.72, 0.62);
-                    winglet.rotation.z = wx > 0 ? -0.2 : 0.2;
-                    bikeRoot.add(winglet);
-                });
             }
 
-            // Stoplamp Belakang Merah
-            const tailLamp = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.05, 0.06), new THREE.MeshBasicMaterial({ color: 0xff1e42 }));
-            tailLamp.position.set(0, 0.91, -1.01);
-            bikeRoot.add(tailLamp);
+            const stopLamp = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.05, 0.06), new THREE.MeshBasicMaterial({ color: 0xff1e42 }));
+            stopLamp.position.set(0, 0.91, -1.01);
+            bikeRoot.add(stopLamp);
 
-            // 5. SWINGARM & RODA BELAKANG
-            const swingarm = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.1, 0.68), frameMat);
-            swingarm.position.set(0, 0.34, -0.45);
+            // 5. Swingarm, Monoshock & Roda Belakang (Normal vs Extended Drag Swingarm)
+            const isDragSwing = cfg.tailCowl === 'drag_tail';
+            const swingLen = isDragSwing ? 0.96 : 0.68;
+            const rearZ = isDragSwing ? -1.04 : -0.78;
+
+            const swingarm = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.1, swingLen), frameMat);
+            swingarm.position.set(0, 0.34, isDragSwing ? -0.58 : -0.45);
             bikeRoot.add(swingarm);
 
-            bikeRearWheel = createBikeWheel(0.33, 0.21, cfg.rimStyle, cfg.rimColor);
-            bikeRearWheel.position.set(0, 0.33, -0.78);
+            // Per Monoshock Berwarna Sesuai Fork
+            const shock = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.26, 12), forkMat);
+            shock.position.set(0, 0.55, -0.32);
+            shock.rotation.x = 0.45;
+            bikeRoot.add(shock);
+
+            bikeRearWheel = createBikeWheel(0.33, 0.22, cfg.rimStyle, cfg.rimColor);
+            bikeRearWheel.position.set(0, 0.33, rearZ);
             bikeRoot.add(bikeRearWheel);
 
-            // 6. KNALPOT RACING - Kustomisasi
-            if (cfg.exhaust === 'underbelly') {
-                const boxMuffler = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.14, 0.36), frameMat);
-                boxMuffler.position.set(0, 0.22, -0.15);
-                bikeRoot.add(boxMuffler);
-            } else {
-                const isTi = cfg.exhaust === 'titanium_gp';
-                const mufflerMat = new THREE.MeshStandardMaterial({
-                    color: isTi ? 0x38bdf8 : 0xcbd5e1,
-                    metalness: 0.92,
-                    roughness: 0.15
+            // 6. Knalpot Motor + Flame
+            const addBikePipe = (x, y, z, len, r1, r2, isTi) => {
+                const mMat = new THREE.MeshStandardMaterial({
+                    color: isTi ? 0x38bdf8 : 0xcbd5e1, metalness: 0.94, roughness: 0.14
                 });
-                const muffler = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.075, isTi ? 0.42 : 0.56, 16), mufflerMat);
-                muffler.position.set(0.24, 0.42, -0.58);
-                muffler.rotation.x = Math.PI / 2 - 0.38;
-                muffler.rotation.z = -0.12;
-                bikeRoot.add(muffler);
+                const pipe = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, len, 16), mMat);
+                pipe.position.set(x, y, z);
+                pipe.rotation.x = Math.PI / 2 - 0.35;
+                pipe.rotation.z = x > 0 ? -0.1 : 0.1;
+                bikeRoot.add(pipe);
+
+                const flame = new THREE.Mesh(
+                    new THREE.ConeGeometry(r1 * 0.9, 0.48, 12),
+                    new THREE.MeshBasicMaterial({ color: 0xff5500, transparent: true, opacity: 0.88 })
+                );
+                flame.rotation.x = -Math.PI / 2 - 0.35;
+                flame.position.set(x, y + 0.14, z - len * 0.68);
+                flame.visible = false;
+                bikeRoot.add(flame);
+                bikeFlameMeshes.push(flame);
+            };
+
+            if (cfg.exhaust === 'stock') {
+                addBikePipe(0.24, 0.42, -0.56, 0.55, 0.06, 0.075, false);
+            } else if (cfg.exhaust === 'titanium_gp') {
+                addBikePipe(0.24, 0.45, -0.58, 0.44, 0.055, 0.08, true);
+            } else if (cfg.exhaust === 'undertail') {
+                addBikePipe(-0.11, 0.82, -0.95, 0.35, 0.045, 0.055, true);
+                addBikePipe(0.11, 0.82, -0.95, 0.35, 0.045, 0.055, true);
+            } else if (cfg.exhaust === 'shorty') {
+                addBikePipe(0.24, 0.28, -0.26, 0.26, 0.065, 0.075, true);
             }
 
-            // 7. FORK DEPAN (UPSIDE DOWN), STANG CLIP-ON & RODA DEPAN
+            // 7. Upside-Down Fork & Roda Depan
             bikeFrontForkGroup = new THREE.Group();
             bikeFrontForkGroup.position.set(0, 0.85, 0.55);
 
-            // Tabung Fork Kiri & Kanan
             [-0.13, 0.13].forEach(fx => {
-                const forkTube = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.024, 0.72, 12), forkMat);
-                forkTube.position.set(fx, -0.26, 0.14);
-                forkTube.rotation.x = -0.38;
-                bikeFrontForkGroup.add(forkTube);
+                const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.024, 0.72, 12), forkMat);
+                tube.position.set(fx, -0.26, 0.14);
+                tube.rotation.x = -0.38;
+                bikeFrontForkGroup.add(tube);
             });
 
-            // Stang Jepit (Clip-On Handlebars)
-            const handlebar = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.68, 12), frameMat);
-            handlebar.rotation.z = Math.PI / 2;
-            handlebar.position.set(0, 0.06, 0.02);
-            bikeFrontForkGroup.add(handlebar);
+            const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.7, 12), frameMat);
+            bar.rotation.z = Math.PI / 2;
+            bar.position.set(0, 0.06, 0.02);
+            bikeFrontForkGroup.add(bar);
 
-            // Roda Depan
             bikeFrontWheel = createBikeWheel(0.32, 0.14, cfg.rimStyle, cfg.rimColor);
             bikeFrontWheel.position.set(0, -0.52, 0.28);
             bikeFrontForkGroup.add(bikeFrontWheel);
 
             bikeRoot.add(bikeFrontForkGroup);
 
-            // 8. NEON UNDERGLOW MOTOR
+            // 8. Underglow Motor
             if (cfg.neonColor) {
-                const nColor = new THREE.Color(cfg.neonColor);
-                neonLightBike = new THREE.PointLight(nColor, 2.2, 3.8);
-                neonLightBike.position.set(0, 0.18, 0);
-                bikeRoot.add(neonLightBike);
+                const nc = new THREE.Color(cfg.neonColor);
+                const light = new THREE.PointLight(nc, 2.4, 4.0);
+                light.position.set(0, 0.18, 0);
+                bikeRoot.add(light);
 
-                neonMeshBike = new THREE.Mesh(
-                    new THREE.PlaneGeometry(0.65, 1.65),
-                    new THREE.MeshBasicMaterial({ color: nColor })
-                );
-                neonMeshBike.rotation.x = Math.PI / 2;
-                neonMeshBike.position.set(0, 0.01, 0);
-                bikeRoot.add(neonMeshBike);
+                const strip = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 1.7), new THREE.MeshBasicMaterial({ color: nc }));
+                strip.rotation.x = Math.PI / 2;
+                strip.position.set(0, 0.01, 0);
+                bikeRoot.add(strip);
             }
 
             scene.add(bikeRoot);
         }
 
-        function createBikeWheel(radius, width, style, rimColorHex) {
-            const group = new THREE.Group();
+        function createBikeWheel(radius, width, style, rimHex) {
+            const g = new THREE.Group();
             const tireGeo = new THREE.TorusGeometry(radius - width * 0.35, width * 0.48, 16, 36);
             tireGeo.rotateY(Math.PI / 2);
-            const tireMat = new THREE.MeshStandardMaterial({ color: 0x111317, roughness: 0.78 });
-            const tire = new THREE.Mesh(tireGeo, tireMat);
+            const tire = new THREE.Mesh(tireGeo, new THREE.MeshStandardMaterial({ color: 0x111317, roughness: 0.78 }));
             tire.castShadow = true;
-            group.add(tire);
+            g.add(tire);
 
-            const rimMat = new THREE.MeshStandardMaterial({
-                color: new THREE.Color(rimColorHex),
-                metalness: 0.88,
-                roughness: 0.18
-            });
-            const rimRing = new THREE.Mesh(new THREE.TorusGeometry(radius * 0.62, 0.025, 12, 32), rimMat);
-            rimRing.rotation.y = Math.PI / 2;
-            group.add(rimRing);
+            const rimMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(rimHex), metalness: 0.88, roughness: 0.18 });
+            const ring = new THREE.Mesh(new THREE.TorusGeometry(radius * 0.62, 0.025, 12, 32), rimMat);
+            ring.rotation.y = Math.PI / 2;
+            g.add(ring);
 
-            // Cakram Rem Besar Superbike
-            const discMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.9, roughness: 0.25 });
-            const disc = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.55, radius * 0.55, 0.02, 24), discMat);
+            const disc = new THREE.Mesh(
+                new THREE.CylinderGeometry(radius * 0.55, radius * 0.55, 0.02, 24),
+                new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.9, roughness: 0.25 })
+            );
             disc.rotation.z = Math.PI / 2;
             disc.position.x = width * 0.35;
-            group.add(disc);
+            g.add(disc);
 
-            const spokes = style === 'stock3' ? 3 : (style === 'marchesini' ? 7 : 5);
-            for (let i = 0; i < spokes; i++) {
-                const angle = (i / spokes) * Math.PI * 2;
-                const sp = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.022, radius * 1.22), rimMat);
-                sp.rotation.x = angle;
-                group.add(sp);
+            if (style === 'carbon_disc') {
+                const cDisc = new THREE.Mesh(
+                    new THREE.CylinderGeometry(radius * 0.6, radius * 0.6, 0.04, 24),
+                    new THREE.MeshStandardMaterial({ map: carbonTexture, roughness: 0.3 })
+                );
+                cDisc.rotation.z = Math.PI / 2;
+                g.add(cDisc);
+            } else {
+                const count = style === 'spoke3' ? 3 : 7;
+                for (let i = 0; i < count; i++) {
+                    const sp = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.022, radius * 1.22), rimMat);
+                    sp.rotation.x = (i / count) * Math.PI * 2;
+                    g.add(sp);
+                }
             }
-
-            return group;
+            return g;
         }
 
         // ============================================================================
-        // 6. UI KUSTOMISASI & STATISTIK PERFORMA DINAMIS
+        // 6. NAVIGASI LOADING SCREEN, MAIN MENU, GARASI & TEST DRIVE
         // ============================================================================
-        function switchVehicle(type) {
+        function runLoadingSequence() {
+            const bar = document.getElementById('loading-bar');
+            const pctText = document.getElementById('loading-percent');
+            const statusText = document.getElementById('loading-status');
+            const screen = document.getElementById('loading-screen');
+
+            const stages = [
+                { pct: 22, msg: 'Memuat Shader PBR & Refleksi Studio...' },
+                { pct: 48, msg: 'Merakit GT-R67 Supercar & Sano RR-67...' },
+                { pct: 76, msg: 'Mengkalibrasi Web Audio Exhaust Synth...' },
+                { pct: 100, msg: 'Selamat Datang di Sano Garage 67!' }
+            ];
+
+            let current = 0;
+            const interval = setInterval(() => {
+                current += 2;
+                if (current > 100) current = 100;
+                bar.style.width = current + '%';
+                pctText.innerText = current + '%';
+
+                const stage = stages.find(s => current <= s.pct);
+                if (stage) statusText.innerText = stage.msg;
+
+                if (current >= 100) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        screen.style.opacity = '0';
+                        setTimeout(() => {
+                            screen.classList.add('hidden');
+                            showMainMenu();
+                        }, 650);
+                    }, 350);
+                }
+            }, 32);
+        }
+
+        function showMainMenu() {
+            appState = 'menu';
+            garageGroup.visible = true;
+            trackGroup.visible = false;
+            controls.enabled = false;
+            resetVehiclePosition();
+
+            document.getElementById('main-menu').classList.remove('hidden');
+            document.getElementById('gameplay-header').classList.add('hidden');
+            document.getElementById('garage-left-panel').classList.add('hidden');
+            document.getElementById('garage-custom-panel').classList.add('hidden');
+            document.getElementById('drive-hud').classList.add('hidden');
+        }
+
+        function selectVehicleFromMenu(type) {
+            audioEngine.playClick(720);
             currentVehicleType = type;
+            updateActiveVehicleVisibility();
+
+            const cardCar = document.getElementById('menu-card-car');
+            const cardBike = document.getElementById('menu-card-bike');
+            if (type === 'car') {
+                cardCar.className = 'p-3 rounded-xl border border-orange-500 bg-orange-500/15 text-left transition-all';
+                cardBike.className = 'p-3 rounded-xl border border-slate-700/70 bg-slate-900/50 hover:bg-slate-800/70 text-left transition-all';
+            } else {
+                cardBike.className = 'p-3 rounded-xl border border-orange-500 bg-orange-500/15 text-left transition-all';
+                cardCar.className = 'p-3 rounded-xl border border-slate-700/70 bg-slate-900/50 hover:bg-slate-800/70 text-left transition-all';
+            }
+        }
+
+        function enterGarageFromMenu() {
+            audioEngine.init();
+            audioEngine.playClick(860);
+            appState = 'garage';
+            garageGroup.visible = true;
+            trackGroup.visible = false;
+            controls.enabled = true;
+
+            document.getElementById('main-menu').classList.add('hidden');
+            document.getElementById('gameplay-header').classList.remove('hidden');
+            document.getElementById('garage-left-panel').classList.remove('hidden');
+            document.getElementById('garage-custom-panel').classList.remove('hidden');
+            document.getElementById('drive-hud').classList.add('hidden');
+
+            syncHeaderButtons();
+            setGarageCameraPreset('hero');
+            renderCustomUI();
+            updatePerformanceStats();
+        }
+
+        function enterDriveFromMenu() {
+            audioEngine.init();
+            audioEngine.playClick(920);
+            document.getElementById('main-menu').classList.add('hidden');
+            document.getElementById('gameplay-header').classList.remove('hidden');
+            syncHeaderButtons();
+            appState = 'garage'; // set sementara agar toggleGameMode masuk ke 'drive'
+            toggleGameMode();
+        }
+
+        function returnToMainMenu() {
+            audioEngine.playClick(580);
+            stopGarageRev();
+            audioEngine.updateEngineSound(0, false, currentVehicleType, '', false);
+            showMainMenu();
+        }
+
+        function syncHeaderButtons() {
             const btnCar = document.getElementById('btn-select-car');
             const btnBike = document.getElementById('btn-select-bike');
-
-            if (type === 'car') {
-                btnCar.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-sky-500 text-white shadow-lg';
-                btnBike.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white';
-                document.getElementById('vehicle-class-badge').innerText = 'GT-R SPEC';
+            if (currentVehicleType === 'car') {
+                btnCar.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-orange-500 text-white shadow';
+                btnBike.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-300 hover:text-white';
+                document.getElementById('vehicle-class-badge').innerText = 'GT-R67';
             } else {
-                btnBike.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-sky-500 text-white shadow-lg';
-                btnCar.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white';
-                document.getElementById('vehicle-class-badge').innerText = '1000RR SPEC';
+                btnBike.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-orange-500 text-white shadow';
+                btnCar.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-300 hover:text-white';
+                document.getElementById('vehicle-class-badge').innerText = 'RR-67';
             }
+        }
 
+        function switchVehicle(type) {
+            audioEngine.playWrenchInstall();
+            currentVehicleType = type;
+            syncHeaderButtons();
             updateActiveVehicleVisibility();
             renderCustomUI();
             updatePerformanceStats();
             resetVehiclePosition();
-            showToast(type === 'car' ? 'Beralih ke Mobil Sport' : 'Beralih ke Motor Superbike');
+            showToast(type === 'car' ? '🏎️ GT-R67 Supercar dipilih' : '🏍️ Sano RR-67 Superbike dipilih');
         }
 
         function updateActiveVehicleVisibility() {
@@ -1221,136 +1802,268 @@
             if (bikeRoot) bikeRoot.visible = (currentVehicleType === 'bike');
         }
 
+        function setGarageCameraPreset(preset) {
+            audioEngine.playClick(640);
+            const presets = {
+                hero: { pos: [4.3, 1.9, 4.7], target: [0, 0.65, 0] },
+                front: { pos: [1.6, 1.1, 4.2], target: [0, 0.5, 1.2] },
+                wheel: { pos: [2.7, 0.75, 1.4], target: [0.8, 0.4, 1.2] },
+                rear: { pos: [-2.1, 1.1, -4.1], target: [0, 0.5, -1.2] }
+            };
+            const p = presets[preset] || presets.hero;
+            camera.position.set(...p.pos);
+            controls.target.set(...p.target);
+            controls.update();
+        }
+
+        function startGarageRev() {
+            audioEngine.init();
+            isGarageRevving = true;
+            const flames = currentVehicleType === 'car' ? carFlameMeshes : bikeFlameMeshes;
+            flames.forEach(f => f.visible = true);
+        }
+
+        function stopGarageRev() {
+            if (isGarageRevving && garageRevRpm > 0.45) {
+                audioEngine.playBackfire();
+            }
+            isGarageRevving = false;
+            carFlameMeshes.forEach(f => f.visible = false);
+            bikeFlameMeshes.forEach(f => f.visible = false);
+        }
+
+        function toggleGameMode() {
+            audioEngine.init();
+            audioEngine.playClick(760);
+            const btn = document.getElementById('btn-toggle-mode');
+            const label = document.getElementById('mode-label');
+            const icon = document.getElementById('mode-icon');
+
+            if (appState === 'garage') {
+                appState = 'drive';
+                stopGarageRev();
+                garageGroup.visible = false;
+                trackGroup.visible = true;
+                controls.enabled = false;
+
+                document.getElementById('garage-left-panel').classList.add('hidden');
+                document.getElementById('garage-custom-panel').classList.add('hidden');
+                document.getElementById('drive-hud').classList.remove('hidden');
+
+                label.innerText = 'GARASI';
+                icon.innerText = '🔧';
+                btn.className = 'btn-action bg-gradient-to-r from-orange-500 to-amber-500 text-white px-4 py-2 rounded-xl text-xs md:text-sm font-racing font-extrabold shadow-lg flex items-center gap-2';
+
+                resetVehiclePosition();
+                showToast('🏁 Sano Track siap! Tekan Gas untuk melaju.');
+            } else {
+                appState = 'garage';
+                audioEngine.updateEngineSound(0, false, currentVehicleType, '', false);
+                garageGroup.visible = true;
+                trackGroup.visible = false;
+                controls.enabled = true;
+
+                document.getElementById('garage-left-panel').classList.remove('hidden');
+                document.getElementById('garage-custom-panel').classList.remove('hidden');
+                document.getElementById('drive-hud').classList.add('hidden');
+
+                label.innerText = 'TEST DRIVE';
+                icon.innerText = '🏁';
+                btn.className = 'btn-action bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 px-4 py-2 rounded-xl text-xs md:text-sm font-racing font-extrabold shadow-[0_0_20px_rgba(0,240,255,0.4)] flex items-center gap-2';
+
+                resetVehiclePosition();
+                setGarageCameraPreset('hero');
+            }
+        }
+
+        function resetVehiclePosition() {
+            driveState.x = 0; driveState.z = 0; driveState.heading = 0;
+            driveState.speed = 0; driveState.steerAngle = 0; driveState.leanAngle = 0;
+            const active = currentVehicleType === 'car' ? carRoot : bikeRoot;
+            if (active) {
+                active.position.set(0, 0, 0);
+                active.rotation.set(0, 0, 0);
+            }
+        }
+
+        function cycleDriveCamera() {
+            audioEngine.playClick(650);
+            driveCamMode = (driveCamMode + 1) % 3;
+            const labels = ['Chase Cam', 'Wide Cam', 'Cockpit / Helmet'];
+            document.getElementById('cam-mode-label').innerText = labels[driveCamMode];
+        }
+
+        // ============================================================================
+        // 7. RENDER UI KUSTOMISASI & STATISTIK PERFORMA
+        // ============================================================================
         function renderCustomUI() {
-            const tabsContainer = document.getElementById('part-tabs');
-            const optionsContainer = document.getElementById('part-options-container');
+            const tabsEl = document.getElementById('part-tabs');
+            const optsEl = document.getElementById('part-options-container');
             const tabs = CUSTOM_TABS[currentVehicleType];
             const cfg = vehicleConfigs[currentVehicleType];
 
-            // Render Tabs
-            tabsContainer.innerHTML = tabs.map(t => {
-                const isActive = cfg.activeTab === t.id;
-                return `<button onclick="selectCustomTab('${t.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition ${isActive ? 'bg-sky-500 text-white shadow' : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700'}">${t.label}</button>`;
+            tabsEl.innerHTML = tabs.map(t => {
+                const active = cfg.activeTab === t.id;
+                return `<button onclick="selectCustomTab('${t.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition ${active ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow' : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700'}">${t.label}</button>`;
             }).join('');
 
-            // Render Konten sesuai Tab Aktif
             let html = '';
             if (currentVehicleType === 'car') {
                 if (cfg.activeTab === 'paint') {
-                    html += renderColorGrid('Warna Cat Bodi', PALETTE_COLORS, cfg.paintColor, 'setCarProp', 'paintColor');
-                    html += renderOptionButtons('Finishing Cat PBR', [
+                    html += renderColorSwatches('Warna Cat Supercar', PALETTE_COLORS, cfg.paintColor, 'setCarProp', 'paintColor');
+                    html += renderChoiceList('Finishing Material PBR', [
                         { id: 'metallic', label: '✨ Metallic Clearcoat' },
-                        { id: 'glossy', label: '💎 Solid Glossy' },
-                        { id: 'matte', label: '🌑 Satin Matte' }
+                        { id: 'chameleon', label: '🌈 Chameleon Pearl Shift' },
+                        { id: 'chrome', label: '🪞 Mirror Liquid Chrome' },
+                        { id: 'matte', label: '🌑 Stealth Satin Matte' }
                     ], cfg.paintFinish, 'setCarProp', 'paintFinish');
-                } else if (cfg.activeTab === 'aero') {
-                    html += renderOptionButtons('Bumper Depan & Splitter', [
-                        { id: 'stock', label: 'Standar Pabrikan' },
-                        { id: 'splitter', label: 'Carbon Lip Splitter' },
-                        { id: 'gt', label: 'GT Aero + Canards' }
+                } else if (cfg.activeTab === 'bodykit') {
+                    html += renderChoiceList('Bumper Depan & Aero', [
+                        { id: 'stock', label: 'OEM Sport Bumper' },
+                        { id: 'splitter', label: 'Carbon Front Lip Splitter' },
+                        { id: 'timeattack', label: 'Time-Attack Intercooler + Canards' }
                     ], cfg.frontBumper, 'setCarProp', 'frontBumper');
-                    html += renderOptionButtons('Sayap Belakang (Spoiler)', [
-                        { id: 'none', label: 'Tanpa Sayap (Clean)' },
-                        { id: 'ducktail', label: 'Carbon Ducktail' },
-                        { id: 'gtwing', label: 'Swan-Neck GT Wing' }
-                    ], cfg.rearSpoiler, 'setCarProp', 'rearSpoiler');
-                } else if (cfg.activeTab === 'hood') {
-                    html += renderOptionButtons('Material & Model Kap Mesin', [
-                        { id: 'stock', label: 'Bodi Standar' },
-                        { id: 'vented', label: 'Vented Air Scoop' },
-                        { id: 'carbon', label: 'Full Serat Karbon' }
+                    html += renderChoiceList('Fender Samping (Widebody)', [
+                        { id: 'stock', label: 'Flush Body Standar' },
+                        { id: 'riveted', label: 'Bolt-On Widebody Overfenders' }
+                    ], cfg.widebody, 'setCarProp', 'widebody');
+                } else if (cfg.activeTab === 'aero') {
+                    html += renderChoiceList('Kap Mesin (Hood)', [
+                        { id: 'stock', label: 'Warna Bodi Standar' },
+                        { id: 'vented', label: 'Vented Twin-Turbo Scoop' },
+                        { id: 'carbon_vent', label: 'Forged Carbon + Vents' }
                     ], cfg.hood, 'setCarProp', 'hood');
+                    html += renderChoiceList('Atap & Interior', [
+                        { id: 'stock', label: 'Atap Standar' },
+                        { id: 'carbon_scoop', label: 'Carbon Roof + Air Scoop' },
+                        { id: 'rollcage', label: 'Exposed Orange Rollcage' }
+                    ], cfg.roof, 'setCarProp', 'roof');
+                    html += renderChoiceList('Spoiler / Sayap Belakang', [
+                        { id: 'none', label: 'Wingless Clean Look' },
+                        { id: 'ducktail', label: 'Carbon Ducktail Spoiler' },
+                        { id: 'gtwing', label: 'Swan-Neck GT3 Carbon Wing' },
+                        { id: 'drag', label: 'GT Wing + Drag Parachute' }
+                    ], cfg.rearSpoiler, 'setCarProp', 'rearSpoiler');
                 } else if (cfg.activeTab === 'wheels') {
-                    html += renderOptionButtons('Model Velg Racing', [
-                        { id: 'spoke5', label: '5-Spoke Forged' },
-                        { id: 'mesh', label: '10-Spoke GT Mesh' },
-                        { id: 'deepdish', label: '6-Spoke Deep Dish' }
+                    html += renderChoiceList('Desain Velg Racing', [
+                        { id: 'spoke5', label: '5-Spoke Forged Monoblock' },
+                        { id: 'mesh', label: '10-Spoke GT3 Mesh' },
+                        { id: 'deepdish', label: '6-Spoke Deep Dish' },
+                        { id: 'turbofan', label: 'Aero Carbon Turbofan' }
                     ], cfg.rimStyle, 'setCarProp', 'rimStyle');
-                    html += renderColorGrid('Warna Velg', RIM_COLORS, cfg.rimColor, 'setCarProp', 'rimColor');
-                    html += renderOptionButtons('Tinggi Suspensi (Coilover)', [
-                        { id: -0.08, label: '⬇️ Ceper (Stance)' },
-                        { id: 0, label: '⚖️ Standar Track' },
-                        { id: 0.07, label: '⬆️ Tinggi (Street)' }
+                    html += renderColorSwatches('Warna Velg', RIM_COLORS, cfg.rimColor, 'setCarProp', 'rimColor');
+                    html += renderColorSwatches('Warna Kaliper Rem', CALIPER_COLORS, cfg.caliperColor, 'setCarProp', 'caliperColor');
+                    html += renderChoiceList('Suspensi & Stance', [
+                        { id: 'lifted', label: '⬆️ Street Lift (+8mm)' },
+                        { id: 'stock', label: '⚖️ Track Standard' },
+                        { id: 'slammed', label: '⬇️ Slammed Coilover' },
+                        { id: 'camber', label: '📐 Extreme Camber Stance' }
                     ], cfg.suspension, 'setCarProp', 'suspension');
                 } else if (cfg.activeTab === 'exhaust') {
-                    html += renderOptionButtons('Sistem Knalpot Belakang', [
-                        { id: 'single', label: 'Single Sport Muffler' },
-                        { id: 'dual_chrome', label: 'Dual Chrome Exhaust' },
-                        { id: 'dual_titanium', label: 'Quad Burnt Titanium' }
+                    html += renderChoiceList('Sistem Knalpot & Suara', [
+                        { id: 'dual_stock', label: 'Dual OEM Sport Muffler' },
+                        { id: 'quad_titanium', label: 'Quad Burnt Titanium (Loud)' },
+                        { id: 'straight_big', label: 'Big-Bore Straight Pipe (Extreme)' }
                     ], cfg.exhaust, 'setCarProp', 'exhaust');
-                } else if (cfg.activeTab === 'neon') {
-                    html += renderNeonGrid(cfg.neonColor, 'setCarProp', 'neonColor');
+                } else if (cfg.activeTab === 'lights') {
+                    html += renderColorSwatches('Warna Lampu Depan DRL', [
+                        { name: 'Xenon White', hex: '#e0f2fe' },
+                        { name: 'Cyber Cyan', hex: '#00f0ff' },
+                        { name: 'GT Amber', hex: '#ffaa00' },
+                        { name: 'Demon Red', hex: '#ff1e42' }
+                    ], cfg.drlColor, 'setCarProp', 'drlColor');
+                    html += renderNeonSwatches(cfg.neonColor, 'setCarProp', 'neonColor');
                 }
             } else {
                 // MOTOR SUPERBIKE
                 if (cfg.activeTab === 'fairing') {
-                    html += renderColorGrid('Warna Fairing & Tangki', PALETTE_COLORS, cfg.fairingColor, 'setBikeProp', 'fairingColor');
-                    html += renderOptionButtons('Finishing Fairing', [
-                        { id: 'metallic', label: '✨ Metallic Racing' },
-                        { id: 'glossy', label: '💎 Glossy Factory' },
+                    html += renderColorSwatches('Warna Fairing & Tangki', PALETTE_COLORS, cfg.fairingColor, 'setBikeProp', 'fairingColor');
+                    html += renderChoiceList('Finishing Fairing', [
+                        { id: 'metallic', label: '✨ Metallic Factory' },
+                        { id: 'chameleon', label: '🌈 Chameleon Pearl' },
+                        { id: 'chrome', label: '🪞 Mirror Chrome' },
                         { id: 'matte', label: '🌑 Stealth Matte' }
                     ], cfg.fairingFinish, 'setBikeProp', 'fairingFinish');
                 } else if (cfg.activeTab === 'aero') {
-                    html += renderOptionButtons('Visor Depan (Windscreen)', [
-                        { id: 'clear', label: 'Bening (Clear)' },
-                        { id: 'tinted', label: 'Smoke Hitam' },
-                        { id: 'iridium', label: 'Iridium Blue' }
+                    html += renderChoiceList('Visor Depan (Windscreen)', [
+                        { id: 'clear', label: 'Clear OEM Visor' },
+                        { id: 'smoke', label: 'Dark Smoke Racing' },
+                        { id: 'iridium', label: 'Iridium Cyber Blue' },
+                        { id: 'gold', label: '24K Gold Mirror' }
                     ], cfg.windscreen, 'setBikeProp', 'windscreen');
-                    html += renderOptionButtons('Buntut & Aero Winglet', [
-                        { id: 'tandem', label: 'Jok Tandem Standar' },
-                        { id: 'monoposto', label: 'Single Seat Cowl' },
-                        { id: 'winglet', label: 'MotoGP Carbon Winglet' }
+                    html += renderChoiceList('MotoGP Downforce Winglets', [
+                        { id: 'none', label: 'Tanpa Winglet' },
+                        { id: 'dual', label: 'Dual Carbon Winglets' },
+                        { id: 'triple', label: 'Triple-Tier Aero Biplane' }
+                    ], cfg.winglets, 'setBikeProp', 'winglets');
+                } else if (cfg.activeTab === 'body') {
+                    html += renderChoiceList('Under-Cowl / Belly Pan', [
+                        { id: 'stock', label: 'Standar Terbuka' },
+                        { id: 'carbon_race', label: 'Full Carbon Race Belly Pan' }
+                    ], cfg.bellyPan, 'setBikeProp', 'bellyPan');
+                    html += renderChoiceList('Buntut & Swingarm', [
+                        { id: 'tandem', label: 'Jok Tandem Harian' },
+                        { id: 'monoposto', label: 'Single Seat Race Cowl' },
+                        { id: 'drag_tail', label: 'Extended Drag Swingarm' }
                     ], cfg.tailCowl, 'setBikeProp', 'tailCowl');
                 } else if (cfg.activeTab === 'exhaust') {
-                    html += renderOptionButtons('Knalpot Racing Full-System', [
+                    html += renderChoiceList('Knalpot Full-System', [
                         { id: 'stock', label: 'Silencer Standar' },
-                        { id: 'underbelly', label: 'Short Underbelly' },
-                        { id: 'titanium_gp', label: 'Titanium GP Megaphone' }
+                        { id: 'titanium_gp', label: 'Titanium GP Megaphone' },
+                        { id: 'undertail', label: 'Dual Under-Tail Pipes' },
+                        { id: 'shorty', label: 'Shorty Slash-Cut (Extreme)' }
                     ], cfg.exhaust, 'setBikeProp', 'exhaust');
                 } else if (cfg.activeTab === 'wheels') {
-                    html += renderOptionButtons('Model Velg Motor', [
-                        { id: 'stock3', label: '3-Spoke Cast' },
-                        { id: 'marchesini', label: '7-Spoke Forged' },
-                        { id: 'turbine', label: '5-Spoke Light' }
+                    html += renderChoiceList('Velg Superbike', [
+                        { id: 'spoke3', label: '3-Spoke Cast OEM' },
+                        { id: 'marchesini', label: '7-Spoke Marchesini Forged' },
+                        { id: 'carbon_disc', label: 'Full Carbon Aero Disc' }
                     ], cfg.rimStyle, 'setBikeProp', 'rimStyle');
-                    html += renderColorGrid('Warna Velg', RIM_COLORS, cfg.rimColor, 'setBikeProp', 'rimColor');
-                    html += renderOptionButtons('Suspensi Depan (Upside Down)', [
-                        { id: '#eab308', label: '🥇 Ohlins Gold' },
-                        { id: '#cbd5e1', label: '🥈 Showa Silver' },
-                        { id: '#18181b', label: '🖤 Stealth Black' }
+                    html += renderColorSwatches('Warna Velg', RIM_COLORS, cfg.rimColor, 'setBikeProp', 'rimColor');
+                    html += renderChoiceList('Suspensi USD Fork & Monoshock', [
+                        { id: '#eab308', label: '🥇 Ohlins Racing Gold' },
+                        { id: '#dc2626', label: '🔴 Showa Anodized Red' },
+                        { id: '#00f0ff', label: '🔵 Custom Cyber Cyan' },
+                        { id: '#18181b', label: '🖤 Stealth DLC Black' }
                     ], cfg.forkColor, 'setBikeProp', 'forkColor');
-                } else if (cfg.activeTab === 'neon') {
-                    html += renderNeonGrid(cfg.neonColor, 'setBikeProp', 'neonColor');
+                } else if (cfg.activeTab === 'lights') {
+                    html += renderColorSwatches('Warna Angel-Eye DRL', [
+                        { name: 'Xenon White', hex: '#e0f2fe' },
+                        { name: 'Sano Orange', hex: '#ff5500' },
+                        { name: 'Cyber Cyan', hex: '#00f0ff' },
+                        { name: 'Demon Red', hex: '#ff1e42' }
+                    ], cfg.drlColor, 'setBikeProp', 'drlColor');
+                    html += renderNeonSwatches(cfg.neonColor, 'setBikeProp', 'neonColor');
                 }
             }
 
-            optionsContainer.innerHTML = html;
+            optsEl.innerHTML = html;
         }
 
-        function renderColorGrid(title, colors, activeHex, fnName, prop) {
+        function renderColorSwatches(title, list, activeHex, fn, prop) {
             return `
                 <div>
-                    <label class="block text-[11px] font-semibold text-slate-300 mb-2">${title}</label>
-                    <div class="grid grid-cols-5 gap-2">
-                        ${colors.map(c => {
-                            const selected = c.hex.toLowerCase() === activeHex.toLowerCase();
-                            return `<button onclick="${fnName}('${prop}', '${c.hex}')" title="${c.name}" class="h-8 rounded-lg border-2 transition ${selected ? 'border-white scale-105 shadow-lg' : 'border-slate-700 hover:border-slate-400'}" style="background-color: ${c.hex}"></button>`;
+                    <label class="block text-[11px] font-bold text-slate-300 mb-2">${title}</label>
+                    <div class="grid grid-cols-6 gap-2">
+                        ${list.map(c => {
+                            const sel = c.hex.toLowerCase() === activeHex.toLowerCase();
+                            return `<button onclick="${fn}('${prop}', '${c.hex}')" title="${c.name}" class="h-8 rounded-lg border-2 transition ${sel ? 'border-white scale-110 shadow-lg' : 'border-slate-700 hover:border-slate-400'}" style="background-color:${c.hex}"></button>`;
                         }).join('')}
                     </div>
                 </div>
             `;
         }
 
-        function renderNeonGrid(activeHex, fnName, prop) {
+        function renderNeonSwatches(activeHex, fn, prop) {
             return `
                 <div>
-                    <label class="block text-[11px] font-semibold text-slate-300 mb-2">Lampu Kolong (Underglow LED)</label>
+                    <label class="block text-[11px] font-bold text-slate-300 mb-2">Underglow LED</label>
                     <div class="grid grid-cols-2 gap-2">
                         ${NEON_COLORS.map(c => {
-                            const selected = c.hex === activeHex;
-                            const valStr = c.hex ? `'${c.hex}'` : 'null';
-                            return `<button onclick="${fnName}('${prop}', ${valStr})" class="px-3 py-2 rounded-xl border text-xs font-medium flex items-center gap-2 transition ${selected ? 'bg-sky-500/25 border-sky-400 text-white' : 'bg-slate-800/70 border-slate-700 text-slate-300 hover:bg-slate-800'}">
-                                <span class="w-3 h-3 rounded-full shrink-0" style="background-color: ${c.hex || '#334155'}; box-shadow: ${c.hex ? '0 0 8px ' + c.hex : 'none'}"></span>
+                            const sel = c.hex === activeHex;
+                            const val = c.hex ? `'${c.hex}'` : 'null';
+                            return `<button onclick="${fn}('${prop}', ${val})" class="px-3 py-2 rounded-xl border text-xs font-semibold flex items-center gap-2 transition ${sel ? 'cyber-card-active text-white' : 'bg-slate-900/70 border-slate-700/80 text-slate-300 hover:bg-slate-800'}">
+                                <span class="w-3 h-3 rounded-full shrink-0" style="background-color:${c.hex || '#334155'}; box-shadow:${c.hex ? '0 0 8px ' + c.hex : 'none'}"></span>
                                 <span class="truncate">${c.name}</span>
                             </button>`;
                         }).join('')}
@@ -1359,17 +2072,17 @@
             `;
         }
 
-        function renderOptionButtons(title, options, activeVal, fnName, prop) {
+        function renderChoiceList(title, items, activeVal, fn, prop) {
             return `
                 <div>
-                    <label class="block text-[11px] font-semibold text-slate-300 mb-2">${title}</label>
+                    <label class="block text-[11px] font-bold text-slate-300 mb-2">${title}</label>
                     <div class="space-y-1.5">
-                        ${options.map(opt => {
-                            const selected = opt.id === activeVal;
-                            const valArg = typeof opt.id === 'string' ? `'${opt.id}'` : opt.id;
-                            return `<button onclick="${fnName}('${prop}', ${valArg})" class="w-full px-3 py-2 rounded-xl border text-left text-xs font-medium transition flex items-center justify-between ${selected ? 'bg-sky-500/25 border-sky-400 text-white' : 'bg-slate-800/70 border-slate-700 text-slate-300 hover:bg-slate-800'}">
-                                <span>${opt.label}</span>
-                                ${selected ? '<span class="text-sky-400 font-bold">✓</span>' : ''}
+                        ${items.map(it => {
+                            const sel = it.id === activeVal;
+                            const arg = typeof it.id === 'string' ? `'${it.id}'` : it.id;
+                            return `<button onclick="${fn}('${prop}', ${arg})" class="w-full px-3 py-2.5 rounded-xl border text-left text-xs font-semibold transition flex items-center justify-between ${sel ? 'cyber-card-active text-white' : 'bg-slate-900/70 border-slate-700/80 text-slate-300 hover:bg-slate-800'}">
+                                <span>${it.label}</span>
+                                ${sel ? '<span class="text-orange-400 font-bold">✓</span>' : ''}
                             </button>`;
                         }).join('')}
                     </div>
@@ -1378,11 +2091,13 @@
         }
 
         function selectCustomTab(tabId) {
+            audioEngine.playClick(600);
             vehicleConfigs[currentVehicleType].activeTab = tabId;
             renderCustomUI();
         }
 
         function setCarProp(prop, val) {
+            audioEngine.playWrenchInstall();
             vehicleConfigs.car[prop] = val;
             buildCarModel();
             renderCustomUI();
@@ -1390,277 +2105,218 @@
         }
 
         function setBikeProp(prop, val) {
+            audioEngine.playWrenchInstall();
             vehicleConfigs.bike[prop] = val;
             buildBikeModel();
             renderCustomUI();
             updatePerformanceStats();
         }
 
+        function resetCurrentBuild() {
+            audioEngine.playWrenchInstall();
+            const activeTab = vehicleConfigs[currentVehicleType].activeTab;
+            vehicleConfigs[currentVehicleType] = JSON.parse(JSON.stringify(DEFAULT_CONFIGS[currentVehicleType]));
+            vehicleConfigs[currentVehicleType].activeTab = activeTab;
+            if (currentVehicleType === 'car') buildCarModel();
+            else buildBikeModel();
+            renderCustomUI();
+            updatePerformanceStats();
+            showToast('🔄 Part dikembalikan ke spesifikasi Sano 67');
+        }
+
         function randomizeBuild() {
+            audioEngine.playWrenchInstall();
+            const pick = arr => arr[Math.floor(Math.random() * arr.length)];
             if (currentVehicleType === 'car') {
                 const c = vehicleConfigs.car;
-                c.paintColor = PALETTE_COLORS[Math.floor(Math.random() * PALETTE_COLORS.length)].hex;
-                c.paintFinish = ['metallic', 'glossy', 'matte'][Math.floor(Math.random() * 3)];
-                c.frontBumper = ['stock', 'splitter', 'gt'][Math.floor(Math.random() * 3)];
-                c.rearSpoiler = ['none', 'ducktail', 'gtwing'][Math.floor(Math.random() * 3)];
-                c.hood = ['stock', 'vented', 'carbon'][Math.floor(Math.random() * 3)];
-                c.rimStyle = ['spoke5', 'mesh', 'deepdish'][Math.floor(Math.random() * 3)];
-                c.rimColor = RIM_COLORS[Math.floor(Math.random() * RIM_COLORS.length)].hex;
-                c.exhaust = ['single', 'dual_chrome', 'dual_titanium'][Math.floor(Math.random() * 3)];
-                c.neonColor = NEON_COLORS[Math.floor(Math.random() * NEON_COLORS.length)].hex;
+                c.paintColor = pick(PALETTE_COLORS).hex;
+                c.paintFinish = pick(['metallic', 'chameleon', 'chrome', 'matte']);
+                c.frontBumper = pick(['stock', 'splitter', 'timeattack']);
+                c.widebody = pick(['stock', 'riveted']);
+                c.hood = pick(['stock', 'vented', 'carbon_vent']);
+                c.roof = pick(['stock', 'carbon_scoop', 'rollcage']);
+                c.rearSpoiler = pick(['none', 'ducktail', 'gtwing', 'drag']);
+                c.rimStyle = pick(['spoke5', 'mesh', 'deepdish', 'turbofan']);
+                c.rimColor = pick(RIM_COLORS).hex;
+                c.caliperColor = pick(CALIPER_COLORS).hex;
+                c.suspension = pick(['lifted', 'stock', 'slammed', 'camber']);
+                c.exhaust = pick(['dual_stock', 'quad_titanium', 'straight_big']);
+                c.neonColor = pick(NEON_COLORS).hex;
                 buildCarModel();
             } else {
                 const b = vehicleConfigs.bike;
-                b.fairingColor = PALETTE_COLORS[Math.floor(Math.random() * PALETTE_COLORS.length)].hex;
-                b.fairingFinish = ['metallic', 'glossy', 'matte'][Math.floor(Math.random() * 3)];
-                b.windscreen = ['clear', 'tinted', 'iridium'][Math.floor(Math.random() * 3)];
-                b.exhaust = ['stock', 'underbelly', 'titanium_gp'][Math.floor(Math.random() * 3)];
-                b.rimStyle = ['stock3', 'marchesini', 'turbine'][Math.floor(Math.random() * 3)];
-                b.rimColor = RIM_COLORS[Math.floor(Math.random() * RIM_COLORS.length)].hex;
-                b.tailCowl = ['tandem', 'monoposto', 'winglet'][Math.floor(Math.random() * 3)];
-                b.neonColor = NEON_COLORS[Math.floor(Math.random() * NEON_COLORS.length)].hex;
+                b.fairingColor = pick(PALETTE_COLORS).hex;
+                b.fairingFinish = pick(['metallic', 'chameleon', 'chrome', 'matte']);
+                b.windscreen = pick(['clear', 'smoke', 'iridium', 'gold']);
+                b.winglets = pick(['none', 'dual', 'triple']);
+                b.bellyPan = pick(['stock', 'carbon_race']);
+                b.tailCowl = pick(['tandem', 'monoposto', 'drag_tail']);
+                b.exhaust = pick(['stock', 'titanium_gp', 'undertail', 'shorty']);
+                b.rimStyle = pick(['spoke3', 'marchesini', 'carbon_disc']);
+                b.rimColor = pick(RIM_COLORS).hex;
+                b.forkColor = pick(['#eab308', '#dc2626', '#00f0ff', '#18181b']);
+                b.neonColor = pick(NEON_COLORS).hex;
                 buildBikeModel();
             }
             renderCustomUI();
             updatePerformanceStats();
-            showToast('🎲 Spesifikasi acak diterapkan!');
+            showToast('🎲 Modifikasi acak terpasang!');
         }
 
         function updatePerformanceStats() {
-            let speed = 295, accel = 3.4, hand = 78;
+            let hp = 620, speed = 315, grip = 80;
             if (currentVehicleType === 'car') {
                 const c = vehicleConfigs.car;
-                if (c.exhaust === 'dual_titanium') { speed += 14; accel -= 0.2; }
-                if (c.hood === 'carbon') { accel -= 0.2; hand += 4; }
-                if (c.rearSpoiler === 'gtwing') { hand += 12; speed -= 3; }
-                if (c.frontBumper === 'gt') { hand += 6; }
-                if (c.suspension < 0) { hand += 5; }
+                if (c.exhaust === 'quad_titanium') { hp += 45; speed += 10; }
+                if (c.exhaust === 'straight_big') { hp += 75; speed += 16; }
+                if (c.frontBumper === 'timeattack') { hp += 25; grip += 6; }
+                if (c.rearSpoiler === 'gtwing') { grip += 10; }
+                if (c.widebody === 'riveted') { grip += 5; }
             } else {
                 const b = vehicleConfigs.bike;
-                speed = 298; accel = 2.9; hand = 84;
-                if (b.exhaust === 'titanium_gp') { speed += 18; accel -= 0.2; }
-                if (b.tailCowl === 'winglet') { hand += 11; }
-                if (b.rimStyle === 'marchesini') { hand += 5; accel -= 0.1; }
+                hp = 215; speed = 305; grip = 84;
+                if (b.exhaust === 'titanium_gp') { hp += 18; speed += 14; }
+                if (b.exhaust === 'shorty') { hp += 24; speed += 18; }
+                if (b.winglets === 'triple') { grip += 12; }
+                if (b.rimStyle === 'carbon_disc') { grip += 4; speed += 5; }
             }
+
+            document.getElementById('stat-hp-val').innerText = `${hp} HP`;
+            document.getElementById('stat-hp-bar').style.width = `${Math.min(100, currentVehicleType === 'car' ? (hp / 800) * 100 : (hp / 260) * 100)}%`;
 
             document.getElementById('stat-speed-val').innerText = `${speed} KM/H`;
-            document.getElementById('stat-speed-bar').style.width = `${Math.min(100, (speed / 340) * 100)}%`;
+            document.getElementById('stat-speed-bar').style.width = `${Math.min(100, (speed / 360) * 100)}%`;
 
-            document.getElementById('stat-accel-val').innerText = `${accel.toFixed(1)} Detik`;
-            document.getElementById('stat-accel-bar').style.width = `${Math.min(100, (4.2 - accel) * 55)}%`;
-
-            document.getElementById('stat-hand-val').innerText = `${Math.min(99, hand)}%`;
-            document.getElementById('stat-hand-bar').style.width = `${Math.min(99, hand)}%`;
+            document.getElementById('stat-hand-val').innerText = `${Math.min(99, grip)}%`;
+            document.getElementById('stat-hand-bar').style.width = `${Math.min(99, grip)}%`;
         }
 
         // ============================================================================
-        // 7. PERGANTIAN MODE GARASI <-> TEST DRIVE & FISIKA BERKENDARA
+        // 8. FISIKA TEST DRIVE, AUDIO REAL-TIME & INPUT
         // ============================================================================
-        function toggleGameMode() {
-            const btn = document.getElementById('btn-toggle-mode');
-            const label = document.getElementById('mode-label');
-            const icon = document.getElementById('mode-icon');
-
-            if (gameMode === 'garage') {
-                gameMode = 'drive';
-                garageGroup.visible = false;
-                trackGroup.visible = true;
-                controls.enabled = false;
-
-                document.getElementById('garage-custom-panel').classList.add('hidden');
-                document.getElementById('garage-stats-panel').classList.add('hidden');
-                document.getElementById('drive-hud').classList.remove('hidden');
-
-                label.innerText = 'KEMBALI KE GARASI';
-                icon.innerText = '🔧';
-                btn.className = 'btn-glow bg-gradient-to-r from-sky-500 to-blue-600 text-white px-4 py-2 rounded-xl text-xs md:text-sm font-bold shadow-lg flex items-center gap-2';
-
-                resetVehiclePosition();
-                showToast('🏁 Gunakan W/A/S/D atau tombol layar untuk berkendara!');
-            } else {
-                gameMode = 'garage';
-                garageGroup.visible = true;
-                trackGroup.visible = false;
-                controls.enabled = true;
-
-                document.getElementById('garage-custom-panel').classList.remove('hidden');
-                document.getElementById('garage-stats-panel').classList.remove('hidden');
-                document.getElementById('drive-hud').classList.add('hidden');
-
-                label.innerText = 'TEST DRIVE';
-                icon.innerText = '🏁';
-                btn.className = 'btn-glow bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white px-4 py-2 rounded-xl text-xs md:text-sm font-bold shadow-lg flex items-center gap-2';
-
-                resetVehiclePosition();
-                resetCameraGarage();
-            }
-        }
-
-        function resetVehiclePosition() {
-            driveState.x = 0;
-            driveState.z = 0;
-            driveState.heading = 0;
-            driveState.speed = 0;
-            driveState.steerAngle = 0;
-            driveState.leanAngle = 0;
-
-            const activeMesh = currentVehicleType === 'car' ? carRoot : bikeRoot;
-            if (activeMesh) {
-                activeMesh.position.set(0, 0, 0);
-                activeMesh.rotation.set(0, 0, 0);
-            }
-        }
-
-        function resetCameraGarage() {
-            camera.position.set(4.2, 2.0, 4.8);
-            controls.target.set(0, 0.65, 0);
-            controls.update();
-        }
-
-        function cycleDriveCamera() {
-            driveCamMode = (driveCamMode + 1) % 3;
-            const labels = ['Chase', 'Far Wide', 'Cockpit / Hood'];
-            document.getElementById('cam-mode-label').innerText = labels[driveCamMode];
-        }
-
         function updateDrivingPhysics(dt) {
             const activeMesh = currentVehicleType === 'car' ? carRoot : bikeRoot;
             if (!activeMesh) return;
 
-            const maxSpeed = currentVehicleType === 'car' ? 58 : 62; // unit dunia per detik (~315 km/h)
-            const accelRate = currentVehicleType === 'car' ? 24 : 29;
-            const brakeRate = 38;
+            const maxSpeed = currentVehicleType === 'car' ? 60 : 64;
+            const accelRate = currentVehicleType === 'car' ? 25 : 31;
+            const brakeRate = 40;
+
+            // Backfire saat melepas gas di kecepatan tinggi
+            if (driveState.prevGas && !keys.w && driveState.speed > 28) {
+                audioEngine.playBackfire();
+            }
+            driveState.prevGas = keys.w;
 
             // Nitro boost
             if (keys.space && driveState.nitro > 1 && driveState.speed > 2) {
                 driveState.isNitroActive = true;
-                driveState.nitro = Math.max(0, driveState.nitro - 35 * dt);
+                driveState.nitro = Math.max(0, driveState.nitro - 34 * dt);
             } else {
                 driveState.isNitroActive = false;
-                driveState.nitro = Math.min(100, driveState.nitro + 12 * dt);
+                driveState.nitro = Math.min(100, driveState.nitro + 14 * dt);
             }
 
-            const effectiveMax = driveState.isNitroActive ? maxSpeed * 1.25 : maxSpeed;
-            const effectiveAccel = driveState.isNitroActive ? accelRate * 1.65 : accelRate;
+            // Tampilkan api knalpot saat Nitro aktif
+            const flames = currentVehicleType === 'car' ? carFlameMeshes : bikeFlameMeshes;
+            flames.forEach(f => {
+                f.visible = driveState.isNitroActive;
+                if (driveState.isNitroActive) {
+                    f.scale.y = 0.8 + Math.random() * 0.6;
+                }
+            });
 
-            // Akselerasi & Pengereman
-            if (keys.w) {
-                driveState.speed += effectiveAccel * dt;
-            } else if (keys.s) {
-                driveState.speed -= brakeRate * dt;
-            } else {
-                // Hambatan udara & rolling resistance
-                driveState.speed *= (1 - 1.1 * dt);
-            }
+            const effMax = driveState.isNitroActive ? maxSpeed * 1.25 : maxSpeed;
+            const effAccel = driveState.isNitroActive ? accelRate * 1.65 : accelRate;
 
-            driveState.speed = Math.max(-14, Math.min(effectiveMax, driveState.speed));
+            if (keys.w) driveState.speed += effAccel * dt;
+            else if (keys.s) driveState.speed -= brakeRate * dt;
+            else driveState.speed *= (1 - 1.05 * dt);
 
-            // Kemudi (Steering)
+            driveState.speed = Math.max(-15, Math.min(effMax, driveState.speed));
+
             const targetSteer = (keys.a ? 1 : 0) - (keys.d ? 1 : 0);
             driveState.steerAngle += (targetSteer * 0.55 - driveState.steerAngle) * 10 * dt;
 
             if (Math.abs(driveState.speed) > 0.3) {
                 const turnFactor = Math.min(1, Math.abs(driveState.speed) / 14);
-                const reverseDir = driveState.speed >= 0 ? 1 : -1;
-                driveState.heading += driveState.steerAngle * 2.1 * turnFactor * reverseDir * dt;
+                const dir = driveState.speed >= 0 ? 1 : -1;
+                driveState.heading += driveState.steerAngle * 2.15 * turnFactor * dir * dt;
             }
 
-            // Update Posisi X, Z
             driveState.x += Math.sin(driveState.heading) * driveState.speed * dt;
             driveState.z += Math.cos(driveState.heading) * driveState.speed * dt;
 
-            // Batasi agar tetap di dalam jalan raya (lebar jalan 24m -> -10.5 s/d 10.5)
-            if (driveState.x < -10.2) { driveState.x = -10.2; driveState.speed *= 0.85; }
-            if (driveState.x > 10.2) { driveState.x = 10.2; driveState.speed *= 0.85; }
-            if (driveState.z > 410) driveState.z = -410; // Loop jalan raya mulus
-            if (driveState.z < -410) driveState.z = 410;
+            if (driveState.x < -11.2) { driveState.x = -11.2; driveState.speed *= 0.85; }
+            if (driveState.x > 11.2) { driveState.x = 11.2; driveState.speed *= 0.85; }
+            if (driveState.z > 450) driveState.z = -450;
+            if (driveState.z < -450) driveState.z = 450;
 
             activeMesh.position.set(driveState.x, 0, driveState.z);
             activeMesh.rotation.y = driveState.heading;
 
-            // Animasi Roda & Kemiringan (Lean Angle pada Motor / Body Roll pada Mobil)
-            const wheelSpin = driveState.speed * dt * 2.8;
+            const spin = driveState.speed * dt * 2.8;
             if (currentVehicleType === 'car') {
-                carWheels.forEach(w => { w.rotation.x += wheelSpin; });
-                carFrontPivots.forEach(p => { p.rotation.y = driveState.steerAngle * 0.65; });
-                // Body roll halus saat belok
+                carWheels.forEach(w => w.rotation.x += spin);
+                carFrontPivots.forEach(p => p.rotation.y = driveState.steerAngle * 0.65);
                 activeMesh.rotation.z = -driveState.steerAngle * (driveState.speed / maxSpeed) * 0.06;
             } else {
-                if (bikeFrontWheel) bikeFrontWheel.rotation.x += wheelSpin;
-                if (bikeRearWheel) bikeRearWheel.rotation.x += wheelSpin;
+                if (bikeFrontWheel) bikeFrontWheel.rotation.x += spin;
+                if (bikeRearWheel) bikeRearWheel.rotation.x += spin;
                 if (bikeFrontForkGroup) bikeFrontForkGroup.rotation.y = driveState.steerAngle * 0.45;
-                // Superbike Lean Angle realistis saat menikung!
-                const targetLean = -driveState.steerAngle * Math.min(1, Math.abs(driveState.speed) / 25) * 0.52;
+                const targetLean = -driveState.steerAngle * Math.min(1, Math.abs(driveState.speed) / 24) * 0.54;
                 driveState.leanAngle += (targetLean - driveState.leanAngle) * 9 * dt;
                 activeMesh.rotation.z = driveState.leanAngle;
             }
 
-            // Update Kamera Mengikuti Kendaraan
+            // Kamera
             const sinH = Math.sin(driveState.heading);
             const cosH = Math.cos(driveState.heading);
-
             if (driveCamMode === 0) {
-                // Chase Cam
-                const camDist = currentVehicleType === 'car' ? 5.6 : 4.4;
-                const camHeight = currentVehicleType === 'car' ? 2.0 : 1.75;
-                const targetCamPos = new THREE.Vector3(
-                    driveState.x - sinH * camDist,
-                    camHeight,
-                    driveState.z - cosH * camDist
-                );
-                camera.position.lerp(targetCamPos, 10 * dt);
+                const dist = currentVehicleType === 'car' ? 5.6 : 4.4;
+                const h = currentVehicleType === 'car' ? 2.0 : 1.75;
+                camera.position.lerp(new THREE.Vector3(driveState.x - sinH * dist, h, driveState.z - cosH * dist), 10 * dt);
                 camera.lookAt(driveState.x + sinH * 4, 0.9, driveState.z + cosH * 4);
             } else if (driveCamMode === 1) {
-                // Far Wide Cam
-                const targetCamPos = new THREE.Vector3(
-                    driveState.x - sinH * 8.5,
-                    3.2,
-                    driveState.z - cosH * 8.5
-                );
-                camera.position.lerp(targetCamPos, 8 * dt);
+                camera.position.lerp(new THREE.Vector3(driveState.x - sinH * 8.6, 3.3, driveState.z - cosH * 8.6), 8 * dt);
                 camera.lookAt(driveState.x + sinH * 5, 0.8, driveState.z + cosH * 5);
             } else {
-                // Hood / Rider Cockpit Cam
-                const eyeHeight = currentVehicleType === 'car' ? 1.15 : 1.25;
-                const fwdOffset = currentVehicleType === 'car' ? 0.3 : 0.15;
-                camera.position.set(
-                    driveState.x + sinH * fwdOffset,
-                    eyeHeight,
-                    driveState.z + cosH * fwdOffset
-                );
-                camera.lookAt(driveState.x + sinH * 15, eyeHeight - 0.15, driveState.z + cosH * 15);
+                const eyeY = currentVehicleType === 'car' ? 1.15 : 1.25;
+                const fwd = currentVehicleType === 'car' ? 0.3 : 0.15;
+                camera.position.set(driveState.x + sinH * fwd, eyeY, driveState.z + cosH * fwd);
+                camera.lookAt(driveState.x + sinH * 15, eyeY - 0.15, driveState.z + cosH * 15);
             }
 
-            // Update HUD Speedometer & Gigi
-            const kmh = Math.round(Math.abs(driveState.speed) * 5.2);
+            // HUD & Audio Update
+            const kmh = Math.round(Math.abs(driveState.speed) * 5.3);
             document.getElementById('hud-speed').innerText = kmh;
 
             let gear = 'N';
             if (driveState.speed < -0.5) gear = 'R';
-            else if (kmh > 0 && kmh <= 65) gear = '1';
-            else if (kmh <= 120) gear = '2';
-            else if (kmh <= 175) gear = '3';
-            else if (kmh <= 230) gear = '4';
-            else if (kmh <= 280) gear = '5';
-            else if (kmh > 280) gear = '6';
+            else if (kmh > 0 && kmh <= 68) gear = '1';
+            else if (kmh <= 125) gear = '2';
+            else if (kmh <= 182) gear = '3';
+            else if (kmh <= 238) gear = '4';
+            else if (kmh <= 290) gear = '5';
+            else if (kmh > 290) gear = '6';
             document.getElementById('hud-gear').innerText = gear;
 
-            const rpmPct = driveState.speed === 0 ? 12 : Math.min(100, 25 + ((kmh % 62) / 62) * 75);
-            document.getElementById('hud-rpm-bar').style.width = `${rpmPct}%`;
+            const rpmNorm = driveState.speed === 0 ? 0.08 : Math.min(1, 0.22 + ((kmh % 65) / 65) * 0.78);
+            document.getElementById('hud-rpm-bar').style.width = `${Math.max(10, rpmNorm * 100)}%`;
 
-            const nitroText = document.getElementById('hud-nitro-status');
+            const nitroEl = document.getElementById('hud-nitro-status');
             if (driveState.isNitroActive) {
-                nitroText.innerText = `NITRO AKTIF (${Math.round(driveState.nitro)}%)`;
-                nitroText.className = 'text-amber-400 font-bold animate-pulse';
+                nitroEl.innerText = `NOS BOOST (${Math.round(driveState.nitro)}%)`;
+                nitroEl.className = 'text-orange-400 font-bold animate-pulse';
             } else {
-                nitroText.innerText = `NITRO: ${Math.round(driveState.nitro)}%`;
-                nitroText.className = 'text-cyan-400 font-semibold';
+                nitroEl.innerText = `NITRO ${Math.round(driveState.nitro)}%`;
+                nitroEl.className = 'text-cyan-400';
             }
+
+            const exType = vehicleConfigs[currentVehicleType].exhaust;
+            audioEngine.updateEngineSound(rpmNorm, true, currentVehicleType, exType, driveState.isNitroActive);
         }
 
-        // ============================================================================
-        // 8. KONTROL KEYBOARD & LAYAR SENTUH + UTILITAS MODAL
-        // ============================================================================
         function setupInputListeners() {
             window.addEventListener('keydown', e => {
                 const k = e.key.toLowerCase();
@@ -1670,7 +2326,6 @@
                 if (k === 'd' || e.key === 'ArrowRight') keys.d = true;
                 if (e.code === 'Space') keys.space = true;
             });
-
             window.addEventListener('keyup', e => {
                 const k = e.key.toLowerCase();
                 if (k === 'w' || e.key === 'ArrowUp') keys.w = false;
@@ -1680,17 +2335,15 @@
                 if (e.code === 'Space') keys.space = false;
             });
 
-            // Binding Touch Buttons Mobile
-            const bindTouch = (id, keyName) => {
+            const bindTouch = (id, key) => {
                 const el = document.getElementById(id);
                 if (!el) return;
-                el.addEventListener('touchstart', e => { e.preventDefault(); keys[keyName] = true; });
-                el.addEventListener('touchend', e => { e.preventDefault(); keys[keyName] = false; });
-                el.addEventListener('mousedown', () => { keys[keyName] = true; });
-                el.addEventListener('mouseup', () => { keys[keyName] = false; });
-                el.addEventListener('mouseleave', () => { keys[keyName] = false; });
+                el.addEventListener('touchstart', e => { e.preventDefault(); audioEngine.init(); keys[key] = true; });
+                el.addEventListener('touchend', e => { e.preventDefault(); keys[key] = false; });
+                el.addEventListener('mousedown', () => { audioEngine.init(); keys[key] = true; });
+                el.addEventListener('mouseup', () => { keys[key] = false; });
+                el.addEventListener('mouseleave', () => { keys[key] = false; });
             };
-
             bindTouch('touch-left', 'a');
             bindTouch('touch-right', 'd');
             bindTouch('touch-gas', 'w');
@@ -1698,21 +2351,44 @@
             bindTouch('touch-nitro', 'space');
         }
 
-        function toggleRoadmapModal(show) {
-            const modal = document.getElementById('roadmap-modal');
-            if (show) modal.classList.remove('hidden');
-            else modal.classList.add('hidden');
+        // Modal Changelogs & Roadmap Controls
+        function openInfoModal(tab = 'changelog') {
+            audioEngine.playClick(700);
+            document.getElementById('info-modal').classList.remove('hidden');
+            switchModalTab(tab);
         }
 
-        let toastTimer;
+        function closeInfoModal() {
+            audioEngine.playClick(540);
+            document.getElementById('info-modal').classList.add('hidden');
+        }
+
+        function switchModalTab(tab) {
+            const cLog = document.getElementById('modal-content-changelog');
+            const cRoad = document.getElementById('modal-content-roadmap');
+            const bLog = document.getElementById('tab-btn-changelog');
+            const bRoad = document.getElementById('tab-btn-roadmap');
+
+            if (tab === 'changelog') {
+                cLog.classList.remove('hidden');
+                cRoad.classList.add('hidden');
+                bLog.className = 'px-4 py-2.5 text-xs font-racing font-bold border-b-2 border-orange-500 text-orange-400';
+                bRoad.className = 'px-4 py-2.5 text-xs font-racing font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-200';
+            } else {
+                cRoad.classList.remove('hidden');
+                cLog.classList.add('hidden');
+                bRoad.className = 'px-4 py-2.5 text-xs font-racing font-bold border-b-2 border-cyan-400 text-cyan-400';
+                bLog.className = 'px-4 py-2.5 text-xs font-racing font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-200';
+            }
+        }
+
+        let toastTimeout;
         function showToast(msg) {
             const el = document.getElementById('toast-msg');
             el.innerText = msg;
             el.classList.remove('opacity-0');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                el.classList.add('opacity-0');
-            }, 2200);
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => el.classList.add('opacity-0'), 2200);
         }
 
         function onWindowResize() {
@@ -1722,22 +2398,40 @@
         }
 
         // ============================================================================
-        // 9. ANIMATION LOOP UTAMA
+        // 9. MAIN ANIMATION LOOP
         // ============================================================================
         const clock = new THREE.Clock();
 
         function animate() {
             requestAnimationFrame(animate);
             const dt = Math.min(clock.getDelta(), 0.05);
+            const elapsed = clock.getElapsedTime();
 
-            if (gameMode === 'garage') {
+            if (appState === 'loading' || appState === 'menu') {
+                // Kamera orbit sinematik mengelilingi Sano Garage Bay 67
+                const camRadius = 5.2;
+                camera.position.x = Math.cos(elapsed * 0.32) * camRadius;
+                camera.position.z = Math.sin(elapsed * 0.32) * camRadius;
+                camera.position.y = 1.85 + Math.sin(elapsed * 0.5) * 0.2;
+                camera.lookAt(0, 0.65, 0);
+            } else if (appState === 'garage') {
                 controls.update();
-                // Rotasi turntable sangat halus di garasi
-                const activeMesh = currentVehicleType === 'car' ? carRoot : bikeRoot;
-                if (activeMesh) {
-                    activeMesh.rotation.y += 0.14 * dt;
+                const active = currentVehicleType === 'car' ? carRoot : bikeRoot;
+                if (active) active.rotation.y += 0.12 * dt;
+
+                // Simulasi Revving Mesin di Garasi
+                if (isGarageRevving) {
+                    garageRevRpm = Math.min(1, garageRevRpm + 2.4 * dt);
+                    const exType = vehicleConfigs[currentVehicleType].exhaust;
+                    audioEngine.updateEngineSound(garageRevRpm, true, currentVehicleType, exType, true);
+                    const flames = currentVehicleType === 'car' ? carFlameMeshes : bikeFlameMeshes;
+                    flames.forEach(f => { f.scale.y = 0.7 + Math.random() * 0.7; });
+                } else if (garageRevRpm > 0) {
+                    garageRevRpm = Math.max(0, garageRevRpm - 3.0 * dt);
+                    const exType = vehicleConfigs[currentVehicleType].exhaust;
+                    audioEngine.updateEngineSound(garageRevRpm, garageRevRpm > 0.02, currentVehicleType, exType, false);
                 }
-            } else {
+            } else if (appState === 'drive') {
                 updateDrivingPhysics(dt);
             }
 
@@ -1746,6 +2440,7 @@
 
         window.onload = function () {
             initThree();
+            runLoadingSequence();
             animate();
         };
     </script>
