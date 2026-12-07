@@ -3,20 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>SANO GARAGE 67 — v4.0 Concours & Track Atelier</title>
+    <title>SANO GARAGE 67 — v5.0 Open World & Real-Time Audio Edition</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Three.js & OrbitControls -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-    <!-- Google Fonts: Space Grotesk & Plus Jakarta Sans -->
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --alabaster: #f6f4f0;
-            --carbon: #16181d;
-            --rosso: #c82333;
-            --champagne: #b08d57;
+            --limestone: #f2efe9;
+            --titanium: #14171c;
+            --vermilion: #d9381e;
+            --brass: #b8860b;
         }
         * {
             box-sizing: border-box;
@@ -26,13 +26,13 @@
             margin: 0;
             overflow: hidden;
             font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: var(--alabaster);
-            color: var(--carbon);
+            background-color: var(--limestone);
+            color: var(--titanium);
             user-select: none;
             -webkit-user-select: none;
         }
-        .font-display {
-            font-family: 'Space Grotesk', sans-serif;
+        .font-mono-tech {
+            font-family: 'JetBrains Mono', monospace;
         }
         #canvas-container {
             position: fixed;
@@ -42,81 +42,62 @@
             z-index: 1;
         }
 
-        /* Editorial Luxury Motorsport Surfaces */
-        .atelier-panel {
-            background: rgba(250, 248, 245, 0.90);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid rgba(22, 24, 29, 0.10);
-            box-shadow: 0 20px 45px rgba(15, 17, 21, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+        /* Frosted Titanium & Warm Limestone Surfaces */
+        .frosted-panel {
+            background: rgba(248, 246, 241, 0.88);
+            backdrop-filter: blur(22px) saturate(135%);
+            -webkit-backdrop-filter: blur(22px) saturate(135%);
+            border: 1px solid rgba(20, 23, 28, 0.11);
+            box-shadow: 0 18px 40px rgba(20, 23, 28, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.9);
         }
-        .atelier-dark-pill {
-            background: #16181d;
-            color: #f6f4f0;
-            box-shadow: 0 12px 28px rgba(22, 24, 29, 0.22);
+        .titanium-pill {
+            background: #14171c;
+            color: #f8f6f1;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 12px 26px rgba(20, 23, 28, 0.25);
         }
-        .option-card {
+        .bento-card {
             background: #ffffff;
-            border: 1px solid rgba(22, 24, 29, 0.11);
+            border: 1px solid rgba(20, 23, 28, 0.09);
             transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
         }
-        .option-card:hover {
-            border-color: rgba(22, 24, 29, 0.32);
+        .bento-card:hover {
+            border-color: rgba(20, 23, 28, 0.3);
             transform: translateY(-1px);
         }
-        .option-card-active {
-            background: #16181d !important;
+        .bento-card-active {
+            background: #14171c !important;
             color: #ffffff !important;
-            border-color: #c82333 !important;
-            box-shadow: 0 8px 20px rgba(200, 35, 51, 0.18);
+            border-color: #d9381e !important;
+            box-shadow: 0 8px 18px rgba(217, 56, 30, 0.2);
         }
 
         /* Custom Scrollbar */
-        ::-webkit-scrollbar {
-            width: 4px;
-            height: 4px;
-        }
-        ::-webkit-scrollbar-track {
-            background: rgba(22, 24, 29, 0.05);
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #9ca3af;
-            border-radius: 9999px;
-        }
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-track { background: rgba(20, 23, 28, 0.04); }
+        ::-webkit-scrollbar-thumb { background: #a8a29e; border-radius: 9999px; }
 
-        /* Mechanical Loading Screen Animations */
-        @keyframes gearSpin {
+        /* Precision Mechanical Loading Animations */
+        @keyframes rotorSpin {
             0% { transform: rotate(0deg); }
             100% { transform: rotate(360deg); }
         }
-        @keyframes gearSpinReverse {
+        @keyframes rotorCounterSpin {
             0% { transform: rotate(360deg); }
             100% { transform: rotate(0deg); }
         }
-        .spin-slow {
-            animation: gearSpin 14s linear infinite;
-            transform-origin: 60px 60px;
-        }
-        .spin-reverse {
-            animation: gearSpinReverse 10s linear infinite;
-            transform-origin: 60px 60px;
-        }
+        .rotor-cw { animation: rotorSpin 12s linear infinite; transform-origin: 64px 64px; }
+        .rotor-ccw { animation: rotorCounterSpin 8s linear infinite; transform-origin: 64px 64px; }
 
         .btn-tactile {
-            transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
         }
-        .btn-tactile:hover {
-            transform: translateY(-1.5px);
-        }
-        .btn-tactile:active {
-            transform: scale(0.97);
-        }
-        .touch-btn {
-            touch-action: manipulation;
-        }
+        .btn-tactile:hover { transform: translateY(-1.5px); }
+        .btn-tactile:active { transform: scale(0.96); }
+        .touch-btn { touch-action: manipulation; }
 
-        /* Custom Range Slider for Audio Mixer */
-        input[type="range"].atelier-slider {
+        /* Audio Slider */
+        input[type="range"].titanium-slider {
             -webkit-appearance: none;
             appearance: none;
             height: 5px;
@@ -124,54 +105,54 @@
             background: #d6d3cd;
             outline: none;
         }
-        input[type="range"].atelier-slider::-webkit-slider-thumb {
+        input[type="range"].titanium-slider::-webkit-slider-thumb {
             -webkit-appearance: none;
             appearance: none;
             width: 14px;
             height: 14px;
             border-radius: 50%;
-            background: #c82333;
+            background: #d9381e;
             cursor: pointer;
             border: 2px solid #ffffff;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.35);
         }
     </style>
 </head>
 <body>
 
     <!-- ===================================================================== -->
-    <!-- 1. MECHANICAL LOADING SCREEN: SANO GARAGE 67                          -->
+    <!-- 1. ARCHITECTURAL LOADING SCREEN: SANO GARAGE 67                       -->
     <!-- ===================================================================== -->
-    <div id="loading-screen" class="fixed inset-0 z-50 bg-[#f4f1ea] flex flex-col items-center justify-center p-6 transition-opacity duration-700">
-        <div class="absolute inset-0 opacity-35" style="background-image: linear-gradient(to right, rgba(22,24,29,0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(22,24,29,0.05) 1px, transparent 1px); background-size: 36px 36px;"></div>
+    <div id="loading-screen" class="fixed inset-0 z-50 bg-[#f2efe9] flex flex-col items-center justify-center p-6 transition-opacity duration-700">
+        <div class="absolute inset-0 opacity-40" style="background-image: radial-gradient(#14171c 0.75px, transparent 0.75px); background-size: 22px 22px;"></div>
 
         <div class="relative z-10 flex flex-col items-center max-w-md w-full text-center">
-            <!-- Mechanical Crest Emblem SVG -->
-            <div class="mb-6">
-                <svg width="116" height="116" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <circle cx="60" cy="60" r="54" stroke="#16181d" stroke-width="2.5" fill="#ffffff"/>
-                    <circle class="spin-slow" cx="60" cy="60" r="46" stroke="#b08d57" stroke-width="2" stroke-dasharray="8 6"/>
-                    <circle class="spin-reverse" cx="60" cy="60" r="38" stroke="#c82333" stroke-width="1.5" stroke-dasharray="14 6"/>
-                    <text x="60" y="69" text-anchor="middle" fill="#16181d" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="34" letter-spacing="-1.5">67</text>
-                    <rect x="40" y="79" width="40" height="3" rx="1.5" fill="#c82333"/>
+            <!-- Mechanical Brake Rotor & Piston Emblem SVG -->
+            <div class="mb-6 relative">
+                <svg width="128" height="128" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="64" cy="64" r="58" fill="#ffffff" stroke="#14171c" stroke-width="2.5"/>
+                    <circle class="rotor-cw" cx="64" cy="64" r="50" stroke="#b8860b" stroke-width="2" stroke-dasharray="10 6"/>
+                    <circle class="rotor-ccw" cx="64" cy="64" r="41" stroke="#d9381e" stroke-width="2" stroke-dasharray="18 8"/>
+                    <text x="64" y="74" text-anchor="middle" fill="#14171c" font-family="JetBrains Mono, monospace" font-weight="800" font-size="36" letter-spacing="-2">67</text>
+                    <rect x="42" y="85" width="44" height="3.5" rx="1.75" fill="#d9381e"/>
                 </svg>
             </div>
 
-            <div class="inline-flex items-center gap-2 px-3 py-1 mb-2.5 rounded-full bg-[#16181d] text-[#f6f4f0] font-display text-[10px] tracking-[0.22em] uppercase">
-                CONCOURS & TRACK ENGINEERING
+            <div class="inline-flex items-center gap-2 px-3.5 py-1 mb-3 rounded-full bg-[#14171c] text-[#f8f6f1] font-mono-tech text-[10px] tracking-[0.2em] uppercase">
+                OPEN WORLD & REAL-TIME AUDIO v5.0
             </div>
-            <h1 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#16181d] mb-1">
-                SANO GARAGE <span class="text-[#c82333]">67</span>
+            <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#14171c] mb-1">
+                SANO GARAGE <span class="text-[#d9381e]">67</span>
             </h1>
-            <p id="loading-status" class="text-xs text-stone-500 h-5 mb-6 font-medium">Mengkalibrasi Material Clearcoat & Suspensi...</p>
+            <p id="loading-status" class="text-xs text-stone-600 h-5 mb-6 font-medium">Menginisialisasi Streaming Chunks Open-World...</p>
 
             <!-- Precision Progress Bar -->
-            <div class="w-full bg-stone-200 border border-stone-300 rounded-full h-2.5 p-0.5 overflow-hidden mb-2">
-                <div id="loading-bar" class="h-full rounded-full bg-gradient-to-r from-[#16181d] via-[#c82333] to-[#b08d57] transition-all duration-150" style="width: 0%"></div>
+            <div class="w-full bg-stone-300/80 rounded-full h-2.5 p-0.5 overflow-hidden mb-2">
+                <div id="loading-bar" class="h-full rounded-full bg-gradient-to-r from-[#14171c] via-[#d9381e] to-[#b8860b] transition-all duration-150" style="width: 0%"></div>
             </div>
-            <div class="w-full flex justify-between text-[11px] font-display text-stone-500 font-semibold">
-                <span>ATELIER EDITION v4.0</span>
-                <span id="loading-percent" class="text-[#16181d]">0%</span>
+            <div class="w-full flex justify-between text-[11px] font-mono-tech text-stone-600 font-bold">
+                <span>FROSTED TITANIUM ATELIER</span>
+                <span id="loading-percent" class="text-[#14171c]">0%</span>
             </div>
         </div>
     </div>
@@ -184,298 +165,316 @@
     <!-- ===================================================================== -->
     <!-- 3. CINEMATIC MAIN MENU OVERLAY                                        -->
     <!-- ===================================================================== -->
-    <div id="main-menu" class="hidden fixed inset-0 z-30 flex flex-col justify-between p-5 sm:p-8 md:p-12 pointer-events-none bg-gradient-to-r from-[#f6f4f0]/92 via-[#f6f4f0]/55 to-transparent">
+    <div id="main-menu" class="hidden fixed inset-0 z-30 flex flex-col justify-between p-5 sm:p-8 md:p-12 pointer-events-none bg-gradient-to-r from-[#f2efe9]/95 via-[#f2efe9]/65 to-transparent">
         <!-- Top Header Menu -->
         <div class="flex items-center justify-between pointer-events-auto">
-            <div class="flex items-center gap-3">
-                <div class="w-11 h-11 rounded-2xl bg-[#16181d] text-[#f6f4f0] flex items-center justify-center font-display font-bold text-lg shadow-md border border-[#b08d57]/40">
+            <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-[#14171c] text-[#f8f6f1] flex items-center justify-center font-mono-tech font-extrabold text-xl shadow-lg border border-[#b8860b]/50">
                     67
                 </div>
                 <div>
-                    <h1 class="font-display text-xl sm:text-2xl font-bold tracking-tight text-[#16181d] leading-none">
-                        SANO GARAGE <span class="text-[#c82333]">67</span>
+                    <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-[#14171c] leading-none">
+                        SANO GARAGE <span class="text-[#d9381e]">67</span>
                     </h1>
-                    <span class="text-[11px] text-stone-500 font-semibold tracking-widest uppercase">Concours & Track Atelier</span>
+                    <span class="text-[11px] text-stone-600 font-mono-tech font-semibold tracking-wider uppercase">v5.0 Open-World & Live Radio</span>
                 </div>
             </div>
 
             <div class="flex items-center gap-2">
-                <button onclick="toggleAudioPopover()" class="atelier-panel btn-tactile px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 text-[#16181d]">
-                    <span>🎚️</span>
-                    <span class="hidden sm:inline">Audio Mixer</span>
+                <button onclick="toggleAudioPopover()" class="frosted-panel btn-tactile px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 text-[#14171c]">
+                    <span>📻</span>
+                    <span class="hidden sm:inline">Live Radio & Audio</span>
                 </button>
-                <button onclick="openInfoModal('changelog')" class="atelier-panel btn-tactile px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 text-[#16181d]">
+                <button onclick="openInfoModal('changelog')" class="frosted-panel btn-tactile px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 text-[#14171c]">
                     <span>📋</span>
-                    <span>Changelogs v4.0</span>
+                    <span>Changelogs v5.0</span>
                 </button>
             </div>
         </div>
 
         <!-- Center-Left Editorial Menu -->
-        <div class="max-w-lg my-auto pointer-events-auto space-y-6">
+        <div class="max-w-xl my-auto pointer-events-auto space-y-6">
             <div>
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-stone-900/5 border border-stone-900/15 text-[#16181d] text-xs font-bold mb-3">
-                    <span class="w-2 h-2 rounded-full bg-[#c82333]"></span>
-                    BAY 67 ATELIER OPEN
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-stone-900/5 border border-stone-900/15 text-[#14171c] text-xs font-bold mb-3">
+                    <span class="w-2 h-2 rounded-full bg-[#d9381e] animate-ping"></span>
+                    INFINITE PROCEDURAL WORLD READY
                 </div>
-                <h2 class="font-display text-4xl sm:text-5xl font-bold text-[#16181d] leading-[1.08] tracking-tight">
-                    Presisi Mekanis. <br/>
-                    <span class="text-[#c82333]">Performa Sirkuit.</span>
+                <h2 class="text-4xl sm:text-5xl font-extrabold text-[#14171c] leading-[1.06] tracking-tight">
+                    Bangun Tanpa Batas. <br/>
+                    <span class="text-[#d9381e]">Jelajahi Dunia Terbuka.</span>
                 </h2>
-                <p class="text-stone-600 text-xs sm:text-sm mt-3 leading-relaxed font-medium">
-                    Bangun & kalibrasi <b>GT-R67 Concours Supercar</b> maupun <b>Sano RR-67 Superbike</b> dengan komponen serat karbon, livery nomor balap kustom, pengujian Dyno 9.000 RPM, dan lintasan uji akselerasi 0–100 km/h.
+                <p class="text-stone-700 text-xs sm:text-sm mt-3 leading-relaxed font-medium">
+                    Kustomisasi penuh <b>GT-R67 Supercar</b> & <b>Sano RR-67 Superbike</b> dengan akustik multi-harmonik, dengarkan siaran <b>Internet Radio Real-Time</b>, dan pacu kendaraan Anda di peta <b>Infinite Open-World</b> berbasis chunk tanpa ujung!
                 </p>
             </div>
 
-            <!-- Vehicle Selector Cards -->
-            <div class="atelier-panel p-2 rounded-2xl grid grid-cols-2 gap-2">
-                <button id="menu-card-car" onclick="selectVehicleFromMenu('car')" class="p-3.5 rounded-xl border-2 border-[#c82333] bg-white text-left transition-all shadow-sm">
-                    <div class="flex items-center justify-between mb-1">
-                        <span class="text-lg">🏎️</span>
-                        <span class="text-[10px] font-display font-bold px-2 py-0.5 rounded bg-stone-100 text-stone-700">680+ HP</span>
+            <!-- Vehicle Selector Bento Cards -->
+            <div class="frosted-panel p-2.5 rounded-2xl grid grid-cols-2 gap-2.5">
+                <button id="menu-card-car" onclick="selectVehicleFromMenu('car')" class="p-4 rounded-xl border-2 border-[#d9381e] bg-white text-left transition-all shadow-sm">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-xl">🏎️</span>
+                        <span class="text-[10px] font-mono-tech font-bold px-2 py-0.5 rounded bg-stone-100 text-stone-800">TWIN-TURBO V8</span>
                     </div>
-                    <div class="font-display text-xs sm:text-sm font-bold text-[#16181d]">GT-R67 SUPERCAR</div>
-                    <div class="text-[11px] text-stone-500">Twin-Turbo V8 • Carbon Aero</div>
+                    <div class="text-xs sm:text-sm font-extrabold text-[#14171c]">GT-R67 SUPERCAR</div>
+                    <div class="text-[11px] text-stone-500 mt-0.5">680–820 HP • BOV & Widebody</div>
                 </button>
-                <button id="menu-card-bike" onclick="selectVehicleFromMenu('bike')" class="p-3.5 rounded-xl border border-stone-200 bg-stone-50/70 hover:bg-white text-left transition-all">
-                    <div class="flex items-center justify-between mb-1">
-                        <span class="text-lg">🏍️</span>
-                        <span class="text-[10px] font-display font-bold px-2 py-0.5 rounded bg-stone-100 text-stone-700">225+ HP</span>
+                <button id="menu-card-bike" onclick="selectVehicleFromMenu('bike')" class="p-4 rounded-xl border border-stone-200 bg-stone-50/75 hover:bg-white text-left transition-all">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-xl">🏍️</span>
+                        <span class="text-[10px] font-mono-tech font-bold px-2 py-0.5 rounded bg-stone-100 text-stone-800">1000CC INLINE-4</span>
                     </div>
-                    <div class="font-display text-xs sm:text-sm font-bold text-[#16181d]">SANO RR-67 BIKE</div>
-                    <div class="text-[11px] text-stone-500">1000cc Inline-4 • MotoGP Aero</div>
+                    <div class="text-xs sm:text-sm font-extrabold text-[#14171c]">SANO RR-67 BIKE</div>
+                    <div class="text-[11px] text-stone-500 mt-0.5">225+ HP • 14.000 RPM Scream</div>
                 </button>
             </div>
 
             <!-- Action Buttons -->
             <div class="flex flex-col sm:flex-row gap-3">
-                <button onclick="enterGarageFromMenu()" class="btn-tactile flex-1 py-4 px-6 rounded-2xl bg-[#16181d] hover:bg-[#242730] text-[#f6f4f0] font-display font-bold text-sm tracking-wide shadow-xl flex items-center justify-center gap-2.5">
+                <button onclick="enterGarageFromMenu()" class="btn-tactile flex-1 py-4 px-6 rounded-2xl bg-[#14171c] hover:bg-[#232830] text-[#f8f6f1] font-bold text-sm tracking-wide shadow-xl flex items-center justify-center gap-2.5">
                     <span>🔧</span>
                     <span>MASUK ATELIER GARASI</span>
                 </button>
-                <button onclick="enterDriveFromMenu()" class="btn-tactile py-4 px-6 rounded-2xl bg-[#c82333] hover:bg-[#b01d2b] text-white font-display font-bold text-sm tracking-wide shadow-lg flex items-center justify-center gap-2.5">
-                    <span>🏁</span>
-                    <span>TEST DRIVE</span>
+                <button onclick="enterDriveFromMenu()" class="btn-tactile py-4 px-6 rounded-2xl bg-[#d9381e] hover:bg-[#bf2e17] text-white font-bold text-sm tracking-wide shadow-lg flex items-center justify-center gap-2.5">
+                    <span>🌍</span>
+                    <span>FREE ROAM OPEN WORLD</span>
                 </button>
             </div>
         </div>
 
         <!-- Bottom Footer -->
-        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-stone-500 font-medium pointer-events-auto">
-            <span>© 2026 Sano Garage 67 • Concours & Track Edition v4.0</span>
-            <button onclick="openInfoModal('roadmap')" class="text-[#16181d] hover:text-[#c82333] underline font-bold">
-                Catatan Arsitektur & Fitur v4.0 →
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-stone-600 font-medium pointer-events-auto">
+            <span>© 2026 Sano Garage 67 • Frosted Titanium & Open-World Engine v5.0</span>
+            <button onclick="openInfoModal('roadmap')" class="text-[#14171c] hover:text-[#d9381e] underline font-bold">
+                Panduan Open-World & Audio Streaming →
             </button>
         </div>
     </div>
 
     <!-- ===================================================================== -->
-    <!-- 4. TOP NAVIGATION BAR (GARASI / DYNO / TEST DRIVE)                    -->
+    <!-- 4. TOP NAVIGATION BAR (GARASI / DYNO / FREE ROAM OPEN WORLD)          -->
     <!-- ===================================================================== -->
     <header id="gameplay-header" class="hidden fixed top-0 left-0 right-0 z-20 p-3 md:p-4 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
         <!-- Kiri: Menu & Switcher Kendaraan -->
         <div class="flex items-center gap-2 pointer-events-auto">
-            <button onclick="returnToMainMenu()" class="atelier-panel btn-tactile px-3 py-2 rounded-xl text-xs font-bold text-[#16181d] flex items-center gap-1.5">
+            <button onclick="returnToMainMenu()" class="frosted-panel btn-tactile px-3 py-2 rounded-xl text-xs font-bold text-[#14171c] flex items-center gap-1.5">
                 <span>🏠</span>
                 <span class="hidden sm:inline">Menu</span>
             </button>
 
-            <div class="atelier-panel p-1 rounded-xl flex items-center gap-1">
-                <button id="btn-select-car" onclick="switchVehicle('car')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-[#16181d] text-white shadow-sm">
+            <div class="frosted-panel p-1 rounded-xl flex items-center gap-1">
+                <button id="btn-select-car" onclick="switchVehicle('car')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-[#14171c] text-white shadow-sm">
                     🏎️ Mobil
                 </button>
-                <button id="btn-select-bike" onclick="switchVehicle('bike')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-stone-600 hover:text-[#16181d]">
+                <button id="btn-select-bike" onclick="switchVehicle('bike')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-stone-600 hover:text-[#14171c]">
                     🏍️ Motor
                 </button>
             </div>
 
-            <!-- Studio Lighting Switcher (Hanya di Garasi/Dyno) -->
-            <div id="env-switcher-box" class="atelier-panel p-1 rounded-xl hidden lg:flex items-center gap-1">
-                <button id="env-day" onclick="setStudioEnvironment('day')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-[#16181d] text-white">☀️ Daylight</button>
-                <button id="env-golden" onclick="setStudioEnvironment('golden')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-stone-600 hover:text-[#16181d]">🌅 Golden Hour</button>
-                <button id="env-night" onclick="setStudioEnvironment('night')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-stone-600 hover:text-[#16181d]">🌙 Showroom</button>
+            <!-- Environment Lighting Switcher -->
+            <div id="env-switcher-box" class="frosted-panel p-1 rounded-xl hidden lg:flex items-center gap-1">
+                <button id="env-day" onclick="setStudioEnvironment('day')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-[#14171c] text-white">☀️ Daylight</button>
+                <button id="env-golden" onclick="setStudioEnvironment('golden')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-stone-600 hover:text-[#14171c]">🌅 Sunset</button>
+                <button id="env-night" onclick="setStudioEnvironment('night')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-stone-600 hover:text-[#14171c]">🌙 Night</button>
             </div>
         </div>
 
-        <!-- Kanan: Audio Mixer, Save/Load, Dyno Test & Test Drive -->
+        <!-- Kanan: Live Radio & Audio Mixer, Dyno Test & Open World -->
         <div class="flex items-center gap-2 pointer-events-auto">
-            <button onclick="toggleAudioPopover()" class="atelier-panel btn-tactile px-3 py-2 rounded-xl text-xs font-bold text-[#16181d] flex items-center gap-1.5" title="Pisahkan Volume Musik & Mesin">
-                <span>🎚️</span>
-                <span class="hidden sm:inline">Audio</span>
+            <button onclick="toggleAudioPopover()" class="frosted-panel btn-tactile px-3 py-2 rounded-xl text-xs font-bold text-[#14171c] flex items-center gap-2">
+                <span id="header-radio-dot" class="w-2 h-2 rounded-full bg-stone-400"></span>
+                <span>📻</span>
+                <span id="header-radio-label" class="hidden sm:inline max-w-[110px] truncate">Radio & Audio</span>
             </button>
 
-            <button id="btn-dyno-mode" onclick="toggleDynoMode()" class="atelier-panel btn-tactile px-3 py-2 rounded-xl text-xs font-bold text-[#16181d] border-[#b08d57]/50 flex items-center gap-1.5">
+            <button id="btn-dyno-mode" onclick="toggleDynoMode()" class="frosted-panel btn-tactile px-3 py-2 rounded-xl text-xs font-bold text-[#14171c] flex items-center gap-1.5">
                 <span>📊</span>
-                <span id="dyno-btn-label">Dyno Test</span>
+                <span id="dyno-btn-label">Dyno</span>
             </button>
 
-            <button onclick="openInfoModal('changelog')" class="atelier-panel btn-tactile px-3 py-2 rounded-xl text-xs font-bold text-[#16181d] hidden md:flex items-center gap-1.5">
-                <span>📜</span>
-                <span>v4.0</span>
-            </button>
-
-            <button id="btn-toggle-mode" onclick="toggleGameMode()" class="btn-tactile bg-[#c82333] hover:bg-[#b01d2b] text-white px-4 py-2 rounded-xl text-xs md:text-sm font-display font-bold shadow-md flex items-center gap-2">
-                <span id="mode-icon">🏁</span>
-                <span id="mode-label">TEST DRIVE</span>
+            <button id="btn-toggle-mode" onclick="toggleGameMode()" class="btn-tactile bg-[#d9381e] hover:bg-[#bf2e17] text-white px-4 py-2 rounded-xl text-xs md:text-sm font-bold shadow-md flex items-center gap-2">
+                <span id="mode-icon">🌍</span>
+                <span id="mode-label">FREE ROAM</span>
             </button>
         </div>
     </header>
 
     <!-- ===================================================================== -->
-    <!-- 4B. POPOVER AUDIO MIXER TERPISAH (BGM LOUNGE VS SFX IN-GAME)          -->
+    <!-- 4B. REAL-TIME INTERNET RADIO & SEPARATED AUDIO MIXER POPOVER          -->
     <!-- ===================================================================== -->
-    <div id="audio-mixer-popover" class="hidden fixed top-16 right-4 z-40 atelier-panel rounded-2xl p-4 w-72 space-y-4">
+    <div id="audio-mixer-popover" class="hidden fixed top-16 right-4 z-40 frosted-panel rounded-2xl p-4 w-80 space-y-4">
         <div class="flex items-center justify-between border-b border-stone-200 pb-2.5">
             <div>
-                <h4 class="font-display text-xs font-bold text-[#16181d]">SANO AUDIO MIXER</h4>
-                <p class="text-[10px] text-stone-500">Kontrol terpisah BGM & Suara Mesin</p>
+                <h4 class="text-xs font-extrabold text-[#14171c] flex items-center gap-1.5">
+                    <span>📻 SANO LIVE RADIO & AUDIO</span>
+                </h4>
+                <p class="text-[10px] text-stone-500">Streaming Musik Open-Source & Mesin Terpisah</p>
             </div>
             <button onclick="toggleAudioPopover()" class="w-6 h-6 rounded-lg bg-stone-200/80 text-xs font-bold text-stone-700">✕</button>
         </div>
 
-        <!-- Channel 1: Musik Latar (BGM) -->
-        <div class="space-y-1.5">
-            <div class="flex items-center justify-between text-xs font-bold">
-                <span class="text-[#16181d]">🎵 Musik Latar (BGM)</span>
-                <button id="btn-mute-bgm" onclick="toggleBgmMute()" class="px-2 py-0.5 rounded bg-[#16181d] text-white text-[10px]">AKTIF</button>
+        <!-- Real-Time Internet Radio Player -->
+        <div class="bg-white rounded-xl p-3 border border-stone-200 space-y-2.5">
+            <div class="flex items-center justify-between">
+                <div class="overflow-hidden pr-2">
+                    <div id="radio-station-name" class="text-xs font-extrabold text-[#14171c] truncate">SomaFM: Groove Salad</div>
+                    <div id="radio-status-text" class="text-[10px] font-mono-tech text-stone-500 truncate">Klik Play untuk streaming real-time</div>
+                </div>
+                <button id="btn-radio-play" onclick="toggleRadioPlayback()" class="shrink-0 w-9 h-9 rounded-xl bg-[#d9381e] hover:bg-[#bf2e17] text-white flex items-center justify-center text-sm font-bold shadow">
+                    ▶
+                </button>
             </div>
-            <input id="slider-bgm" type="range" min="0" max="100" value="45" oninput="updateBgmVolume(this.value)" class="w-full atelier-slider">
+
+            <!-- Live Audio Visualizer Canvas -->
+            <canvas id="radio-visualizer" width="260" height="28" class="w-full h-7 rounded bg-stone-100 block"></canvas>
+
+            <!-- Station Switcher Pills -->
+            <div class="grid grid-cols-2 gap-1.5 pt-1">
+                <button onclick="selectRadioStation(0)" id="st-btn-0" class="px-2 py-1.5 rounded-lg text-[10px] font-bold bg-[#14171c] text-white truncate">🥗 Groove Salad</button>
+                <button onclick="selectRadioStation(1)" id="st-btn-1" class="px-2 py-1.5 rounded-lg text-[10px] font-bold bg-stone-100 text-stone-700 hover:bg-stone-200 truncate">⚡ DEF CON Radio</button>
+                <button onclick="selectRadioStation(2)" id="st-btn-2" class="px-2 py-1.5 rounded-lg text-[10px] font-bold bg-stone-100 text-stone-700 hover:bg-stone-200 truncate">🛸 Space Station</button>
+                <button onclick="selectRadioStation(3)" id="st-btn-3" class="px-2 py-1.5 rounded-lg text-[10px] font-bold bg-stone-100 text-stone-700 hover:bg-stone-200 truncate">🌃 Nightride Synth</button>
+            </div>
         </div>
 
-        <!-- Channel 2: Efek Suara In-Game (SFX Mesin, Knalpot, Wrench) -->
+        <!-- Channel 1: Volume Musik Radio (BGM) -->
         <div class="space-y-1.5">
             <div class="flex items-center justify-between text-xs font-bold">
-                <span class="text-[#16181d]">🏎️ Suara Mesin & SFX</span>
-                <button id="btn-mute-sfx" onclick="toggleSfxMute()" class="px-2 py-0.5 rounded bg-[#16181d] text-white text-[10px]">AKTIF</button>
+                <span class="text-[#14171c]">🎵 Volume Radio / BGM</span>
+                <button id="btn-mute-bgm" onclick="toggleBgmMute()" class="px-2 py-0.5 rounded bg-[#14171c] text-white text-[10px]">AKTIF</button>
             </div>
-            <input id="slider-sfx" type="range" min="0" max="100" value="80" oninput="updateSfxVolume(this.value)" class="w-full atelier-slider">
+            <input id="slider-bgm" type="range" min="0" max="100" value="55" oninput="updateBgmVolume(this.value)" class="w-full titanium-slider">
+        </div>
+
+        <!-- Channel 2: Volume Suara Mesin & Efek Kendaraan (SFX) -->
+        <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs font-bold">
+                <span class="text-[#14171c]">🏎️ Suara Mesin, Turbo & SFX</span>
+                <button id="btn-mute-sfx" onclick="toggleSfxMute()" class="px-2 py-0.5 rounded bg-[#14171c] text-white text-[10px]">AKTIF</button>
+            </div>
+            <input id="slider-sfx" type="range" min="0" max="100" value="85" oninput="updateSfxVolume(this.value)" class="w-full titanium-slider">
         </div>
     </div>
 
     <!-- ===================================================================== -->
-    <!-- 5. GARAGE LEFT PANEL: SPEC TELEMETRY, CAMERA PRESETS & REV ENGINE     -->
+    <!-- 5. GARAGE LEFT PANEL: TELEMETRY, CAMERA & MULTI-HARMONIC REV          -->
     <!-- ===================================================================== -->
     <aside id="garage-left-panel" class="hidden fixed top-20 left-3 md:left-4 z-20 w-64 space-y-3 pointer-events-none">
-        <!-- Kartu Spesifikasi -->
-        <div class="atelier-panel rounded-2xl p-3.5 pointer-events-auto hidden md:block">
+        <div class="frosted-panel rounded-2xl p-3.5 pointer-events-auto hidden md:block">
             <div class="flex items-center justify-between mb-2.5">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-stone-500">Atelier Telemetry</span>
-                <span id="vehicle-class-badge" class="text-[10px] font-display font-bold px-2 py-0.5 rounded bg-[#16181d] text-white">GT-R67</span>
+                <span class="text-[10px] font-mono-tech font-bold uppercase tracking-wider text-stone-500">Engineering Spec</span>
+                <span id="vehicle-class-badge" class="text-[10px] font-mono-tech font-bold px-2 py-0.5 rounded bg-[#14171c] text-white">GT-R67</span>
             </div>
             <div class="space-y-2.5 text-xs">
                 <div>
                     <div class="flex justify-between mb-1">
-                        <span class="text-stone-600 font-medium">Peak Output</span>
-                        <span id="stat-hp-val" class="font-display text-[#c82333] font-bold">680 HP</span>
+                        <span class="text-stone-600 font-semibold">Engine Output</span>
+                        <span id="stat-hp-val" class="font-mono-tech text-[#d9381e] font-bold">680 HP</span>
                     </div>
                     <div class="w-full h-1.5 bg-stone-200 rounded-full overflow-hidden">
-                        <div id="stat-hp-bar" class="h-full bg-[#c82333] rounded-full transition-all duration-300" style="width: 78%"></div>
+                        <div id="stat-hp-bar" class="h-full bg-[#d9381e] rounded-full transition-all duration-300" style="width: 78%"></div>
                     </div>
                 </div>
                 <div>
                     <div class="flex justify-between mb-1">
-                        <span class="text-stone-600 font-medium">Top Speed Est.</span>
-                        <span id="stat-speed-val" class="font-display text-[#16181d] font-bold">328 KM/H</span>
+                        <span class="text-stone-600 font-semibold">Est. Top Speed</span>
+                        <span id="stat-speed-val" class="font-mono-tech text-[#14171c] font-bold">330 KM/H</span>
                     </div>
                     <div class="w-full h-1.5 bg-stone-200 rounded-full overflow-hidden">
-                        <div id="stat-speed-bar" class="h-full bg-[#16181d] rounded-full transition-all duration-300" style="width: 82%"></div>
+                        <div id="stat-speed-bar" class="h-full bg-[#14171c] rounded-full transition-all duration-300" style="width: 82%"></div>
                     </div>
                 </div>
                 <div>
                     <div class="flex justify-between mb-1">
-                        <span class="text-stone-600 font-medium">Aero & Grip</span>
-                        <span id="stat-hand-val" class="font-display text-[#b08d57] font-bold">88%</span>
+                        <span class="text-stone-600 font-semibold">Downforce & Grip</span>
+                        <span id="stat-hand-val" class="font-mono-tech text-[#b8860b] font-bold">88%</span>
                     </div>
                     <div class="w-full h-1.5 bg-stone-200 rounded-full overflow-hidden">
-                        <div id="stat-hand-bar" class="h-full bg-[#b08d57] rounded-full transition-all duration-300" style="width: 88%"></div>
+                        <div id="stat-hand-bar" class="h-full bg-[#b8860b] rounded-full transition-all duration-300" style="width: 88%"></div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- Camera Presets & Rev Engine -->
-        <div class="atelier-panel rounded-2xl p-3 pointer-events-auto space-y-2.5">
-            <div class="text-[10px] font-bold uppercase tracking-wider text-stone-500 hidden md:block">Sudut Kamera Inspeksi</div>
+        <!-- Camera Angles & Rev Engine -->
+        <div class="frosted-panel rounded-2xl p-3 pointer-events-auto space-y-2.5">
+            <div class="text-[10px] font-mono-tech font-bold uppercase tracking-wider text-stone-500 hidden md:block">Inspeksi Kamera</div>
             <div class="grid grid-cols-5 md:grid-cols-2 gap-1.5 text-[11px] font-bold">
-                <button onclick="setGarageCameraPreset('hero')" class="px-2 py-1.5 rounded-lg bg-white hover:bg-stone-100 text-[#16181d] border border-stone-200">3/4 Hero</button>
-                <button onclick="setGarageCameraPreset('wheel')" class="px-2 py-1.5 rounded-lg bg-white hover:bg-stone-100 text-[#16181d] border border-stone-200">Velg/Rem</button>
-                <button onclick="setGarageCameraPreset('rear')" class="px-2 py-1.5 rounded-lg bg-white hover:bg-stone-100 text-[#16181d] border border-stone-200">Aero/Rear</button>
-                <button onclick="setGarageCameraPreset('cockpit')" class="px-2 py-1.5 rounded-lg bg-white hover:bg-stone-100 text-[#16181d] border border-stone-200">Cockpit</button>
-                <button onclick="setGarageCameraPreset('stance')" class="px-2 py-1.5 rounded-lg bg-white hover:bg-stone-100 text-[#16181d] border border-stone-200 col-span-1 md:col-span-2">Low Stance</button>
+                <button onclick="setGarageCameraPreset('hero')" class="px-2 py-1.5 rounded-lg bg-white hover:bg-stone-100 text-[#14171c] border border-stone-200">3/4 Hero</button>
+                <button onclick="setGarageCameraPreset('wheel')" class="px-2 py-1.5 rounded-lg bg-white hover:bg-stone-100 text-[#14171c] border border-stone-200">Velg/Rem</button>
+                <button onclick="setGarageCameraPreset('rear')" class="px-2 py-1.5 rounded-lg bg-white hover:bg-stone-100 text-[#14171c] border border-stone-200">Rear/Pipe</button>
+                <button onclick="setGarageCameraPreset('cockpit')" class="px-2 py-1.5 rounded-lg bg-white hover:bg-stone-100 text-[#14171c] border border-stone-200">Cockpit</button>
+                <button onclick="setGarageCameraPreset('stance')" class="px-2 py-1.5 rounded-lg bg-white hover:bg-stone-100 text-[#14171c] border border-stone-200 col-span-1 md:col-span-2">Low Stance</button>
             </div>
 
-            <!-- RPM Bar & Tombol Geber Mesin -->
             <div class="pt-1 border-t border-stone-200/80 space-y-1.5">
-                <div class="flex justify-between text-[10px] font-display font-bold text-stone-500">
-                    <span>ENGINE RPM</span>
-                    <span id="garage-rpm-readout" class="text-[#16181d]">900 RPM</span>
+                <div class="flex justify-between text-[10px] font-mono-tech font-bold text-stone-500">
+                    <span>TACHOMETER</span>
+                    <span id="garage-rpm-readout" class="text-[#14171c]">900 RPM</span>
                 </div>
                 <div class="w-full h-1.5 bg-stone-200 rounded-full overflow-hidden">
-                    <div id="garage-rpm-needle" class="h-full bg-[#c82333] transition-all duration-75" style="width: 10%"></div>
+                    <div id="garage-rpm-needle" class="h-full bg-[#d9381e] transition-all duration-75" style="width: 10%"></div>
                 </div>
                 <button id="btn-rev-engine"
                     onmousedown="startGarageRev()" onmouseup="stopGarageRev()" onmouseleave="stopGarageRev()"
                     ontouchstart="event.preventDefault(); startGarageRev()" ontouchend="event.preventDefault(); stopGarageRev()"
-                    class="w-full py-2.5 px-3 rounded-xl bg-[#16181d] hover:bg-[#c82333] active:scale-95 text-white font-display font-bold text-xs tracking-wider shadow-md flex items-center justify-center gap-2 transition">
+                    class="w-full py-2.5 px-3 rounded-xl bg-[#14171c] hover:bg-[#d9381e] active:scale-95 text-white font-mono-tech font-bold text-xs tracking-wider shadow-md flex items-center justify-center gap-2 transition">
                     <span>🔥</span>
-                    <span>HOLD: REV ENGINE</span>
+                    <span>HOLD: REV & BOV</span>
                 </button>
             </div>
         </div>
     </aside>
 
     <!-- ===================================================================== -->
-    <!-- 5B. DYNO TEST PANEL (AKTIF SAAT MODE DYNO RUN)                        -->
+    <!-- 5B. DYNO TEST PANEL                                                   -->
     <!-- ===================================================================== -->
-    <aside id="dyno-panel" class="hidden fixed bottom-4 left-4 right-4 md:top-20 md:bottom-auto md:left-4 md:right-auto md:w-80 z-20 atelier-panel rounded-2xl p-4 space-y-3 pointer-events-auto">
+    <aside id="dyno-panel" class="hidden fixed bottom-4 left-4 right-4 md:top-20 md:bottom-auto md:left-4 md:right-auto md:w-80 z-20 frosted-panel rounded-2xl p-4 space-y-3 pointer-events-auto">
         <div class="flex items-center justify-between border-b border-stone-200 pb-2">
             <div>
-                <h3 class="font-display text-xs font-bold text-[#16181d]">SANO DYNAMOMETER</h3>
-                <p class="text-[10px] text-stone-500">Simulasi Pull 0 – 9.000 RPM</p>
+                <h3 class="font-mono-tech text-xs font-extrabold text-[#14171c]">SANO DYNAMOMETER</h3>
+                <p class="text-[10px] text-stone-500">Full-Throttle Pull 0 – 9.000 RPM</p>
             </div>
             <span id="dyno-status-badge" class="px-2 py-0.5 rounded bg-stone-200 text-[10px] font-bold text-stone-700">STANDBY</span>
         </div>
 
-        <!-- Grafik Kurva HP & Torque -->
         <div class="bg-white rounded-xl p-2 border border-stone-200">
             <canvas id="dyno-chart" width="280" height="135" class="w-full h-32 block"></canvas>
             <div class="flex justify-center gap-4 text-[10px] font-bold mt-1">
-                <span class="flex items-center gap-1 text-[#c82333]"><span class="w-2.5 h-0.5 bg-[#c82333]"></span> Horsepower (HP)</span>
-                <span class="flex items-center gap-1 text-[#b08d57]"><span class="w-2.5 h-0.5 bg-[#b08d57]"></span> Torque (Nm)</span>
+                <span class="flex items-center gap-1 text-[#d9381e]"><span class="w-2.5 h-0.5 bg-[#d9381e]"></span> Power (HP)</span>
+                <span class="flex items-center gap-1 text-[#b8860b]"><span class="w-2.5 h-0.5 bg-[#b8860b]"></span> Torque (Nm)</span>
             </div>
         </div>
 
-        <!-- Angka Peak HP & Torque -->
         <div class="grid grid-cols-2 gap-2 text-center">
             <div class="bg-white p-2.5 rounded-xl border border-stone-200">
                 <div class="text-[10px] text-stone-500 font-bold">PEAK POWER</div>
-                <div id="dyno-peak-hp" class="font-display text-lg font-bold text-[#c82333]">680 HP</div>
+                <div id="dyno-peak-hp" class="font-mono-tech text-lg font-extrabold text-[#d9381e]">680 HP</div>
             </div>
             <div class="bg-white p-2.5 rounded-xl border border-stone-200">
                 <div class="text-[10px] text-stone-500 font-bold">PEAK TORQUE</div>
-                <div id="dyno-peak-tq" class="font-display text-lg font-bold text-[#16181d]">740 Nm</div>
+                <div id="dyno-peak-tq" class="font-mono-tech text-lg font-extrabold text-[#14171c]">740 Nm</div>
             </div>
         </div>
 
-        <button id="btn-start-dyno" onclick="startDynoPull()" class="btn-tactile w-full py-3 rounded-xl bg-[#c82333] hover:bg-[#b01d2b] text-white font-display font-bold text-xs tracking-wider shadow">
-            ▶ MULAI DYNO PULL (0–9K RPM)
+        <button id="btn-start-dyno" onclick="startDynoPull()" class="btn-tactile w-full py-3 rounded-xl bg-[#d9381e] hover:bg-[#bf2e17] text-white font-mono-tech font-bold text-xs tracking-wider shadow">
+            ▶ MULAI DYNO PULL
         </button>
     </aside>
 
     <!-- ===================================================================== -->
-    <!-- 6. GARAGE RIGHT PANEL: CONFIGURATOR, LIVERY STUDIO & PRESET STORAGE   -->
+    <!-- 6. GARAGE RIGHT PANEL: BENTO CONFIGURATOR & LIVERY STUDIO             -->
     <!-- ===================================================================== -->
-    <aside id="garage-custom-panel" class="hidden fixed bottom-0 left-0 right-0 md:top-20 md:bottom-4 md:left-auto md:right-4 md:w-[355px] z-20 atelier-panel rounded-t-3xl md:rounded-2xl flex flex-col max-h-[46vh] md:max-h-none pointer-events-auto">
+    <aside id="garage-custom-panel" class="hidden fixed bottom-0 left-0 right-0 md:top-20 md:bottom-4 md:left-auto md:right-4 md:w-[360px] z-20 frosted-panel rounded-t-3xl md:rounded-2xl flex flex-col max-h-[46vh] md:max-h-none pointer-events-auto">
         <div class="p-3.5 border-b border-stone-200/90 flex items-center justify-between shrink-0">
             <div>
-                <h2 class="font-display text-xs font-bold tracking-wide text-[#16181d]">ATELIER CONFIGURATOR</h2>
+                <h2 class="text-xs font-extrabold tracking-wide text-[#14171c]">ATELIER CONFIGURATOR</h2>
                 <p id="custom-subtitle" class="text-[11px] text-stone-500">GT-R67 Concours Specification</p>
             </div>
             <div class="flex items-center gap-1.5">
-                <button onclick="savePresetToStorage()" class="px-2.5 py-1.5 rounded-lg bg-[#16181d] hover:bg-stone-800 text-[11px] font-bold text-white transition" title="Simpan Build ke Browser">
+                <button onclick="savePresetToStorage()" class="px-2.5 py-1.5 rounded-lg bg-[#14171c] hover:bg-stone-800 text-[11px] font-bold text-white transition" title="Simpan Build">
                     💾 Save
                 </button>
-                <button onclick="loadPresetFromStorage()" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-stone-100 text-[11px] font-bold text-[#16181d] border border-stone-300 transition" title="Muat Build Tersimpan">
+                <button onclick="loadPresetFromStorage()" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-stone-100 text-[11px] font-bold text-[#14171c] border border-stone-300 transition" title="Muat Build">
                     📂 Load
                 </button>
                 <button onclick="resetCurrentBuild()" class="px-2 py-1.5 rounded-lg bg-stone-200/70 hover:bg-stone-200 text-[11px] font-bold text-stone-700 transition" title="Reset Standar">
@@ -484,72 +483,72 @@
             </div>
         </div>
 
-        <!-- Tab Kategori Part -->
-        <div id="part-tabs" class="flex overflow-x-auto gap-1.5 p-2.5 border-b border-stone-200/90 shrink-0 bg-stone-100/50">
-            <!-- Diisi JS -->
-        </div>
-
-        <!-- Konten Pilihan Part -->
-        <div id="part-options-container" class="p-3.5 overflow-y-auto flex-1 space-y-4">
-            <!-- Diisi JS -->
-        </div>
+        <div id="part-tabs" class="flex overflow-x-auto gap-1.5 p-2.5 border-b border-stone-200/90 shrink-0 bg-stone-100/50"></div>
+        <div id="part-options-container" class="p-3.5 overflow-y-auto flex-1 space-y-4"></div>
     </aside>
 
     <!-- ===================================================================== -->
-    <!-- 7. TEST DRIVE HUD (0-100 KM/H TIMER, SPEED TRAP & TELEMETRY)          -->
+    <!-- 7. INFINITE OPEN-WORLD HUD: LIVE RADAR MINIMAP, SPEED & TELEMETRY     -->
     <!-- ===================================================================== -->
     <div id="drive-hud" class="hidden fixed inset-0 z-20 pointer-events-none">
-        <!-- Kiri Atas: Track Telemetry & 0-100 km/h Timer -->
-        <div class="fixed top-20 left-4 atelier-panel rounded-2xl p-3.5 pointer-events-auto space-y-2.5 w-64">
+        <!-- Kiri Atas: Live Minimap Radar & Koordinat Chunk Open-World -->
+        <div class="fixed top-20 left-4 frosted-panel rounded-2xl p-3 pointer-events-auto space-y-2.5 w-60 sm:w-64">
             <div class="flex items-center justify-between">
-                <span class="font-display text-xs font-bold text-[#16181d]">COASTAL CIRCUIT</span>
-                <button onclick="cycleDriveCamera()" class="px-2.5 py-1 rounded-lg bg-[#16181d] text-[11px] font-bold text-white">
+                <div>
+                    <span class="font-mono-tech text-xs font-extrabold text-[#14171c] block">SANO OPEN WORLD</span>
+                    <span id="hud-chunk-coords" class="font-mono-tech text-[10px] text-stone-500">CHUNK [0, 0] • DISTRICT</span>
+                </div>
+                <button onclick="cycleDriveCamera()" class="px-2.5 py-1 rounded-lg bg-[#14171c] text-[11px] font-bold text-white">
                     🎥 <span id="cam-mode-label">Chase</span>
                 </button>
             </div>
 
-            <!-- 0-100 km/h & Top Speed Box -->
+            <!-- Live Minimap Radar Canvas -->
+            <div class="relative rounded-xl overflow-hidden border border-stone-300 bg-[#e7e4dc] flex items-center justify-center">
+                <canvas id="minimap-canvas" width="224" height="136" class="w-full h-32 block"></canvas>
+                <div class="absolute bottom-1.5 left-2 px-1.5 py-0.5 rounded bg-[#14171c]/80 text-white font-mono-tech text-[9px]">
+                    360° INFINITE GRID
+                </div>
+            </div>
+
+            <!-- 0-100 km/h & Top Speed -->
             <div class="grid grid-cols-2 gap-2 bg-white p-2 rounded-xl border border-stone-200 text-center">
                 <div>
                     <div class="text-[9px] font-bold text-stone-500 uppercase">0–100 KM/H</div>
-                    <div id="hud-zero-hundred" class="font-display text-sm font-bold text-[#c82333]">--.- s</div>
+                    <div id="hud-zero-hundred" class="font-mono-tech text-xs sm:text-sm font-extrabold text-[#d9381e]">--.- s</div>
                 </div>
                 <div>
                     <div class="text-[9px] font-bold text-stone-500 uppercase">TOP SPEED</div>
-                    <div id="hud-top-speed" class="font-display text-sm font-bold text-[#16181d]">0 KM/H</div>
+                    <div id="hud-top-speed" class="font-mono-tech text-xs sm:text-sm font-extrabold text-[#14171c]">0 KM/H</div>
                 </div>
             </div>
 
-            <p class="text-[11px] text-stone-600 hidden md:block">
-                <kbd class="px-1.5 py-0.5 bg-white rounded border border-stone-300 font-bold">W</kbd> Gas &nbsp;
-                <kbd class="px-1.5 py-0.5 bg-white rounded border border-stone-300 font-bold">S</kbd> Rem &nbsp;
-                <kbd class="px-1.5 py-0.5 bg-white rounded border border-stone-300 font-bold">A/D</kbd> Belok &nbsp;
-                <kbd class="px-1.5 py-0.5 bg-white rounded border border-stone-300 font-bold">Space</kbd> Nitro
-            </p>
-            <button onclick="resetVehiclePosition()" class="w-full py-1.5 rounded-lg bg-stone-200/80 hover:bg-stone-300/80 text-xs font-bold text-[#16181d]">
-                🔄 Ulang dari Garis Start
-            </button>
+            <div class="text-[10px] text-stone-600 hidden md:block leading-relaxed">
+                <kbd class="px-1 py-0.5 bg-white rounded border border-stone-300 font-bold">WASD</kbd> Kemudi &nbsp;
+                <kbd class="px-1 py-0.5 bg-white rounded border border-stone-300 font-bold">Space</kbd> Handbrake &nbsp;
+                <kbd class="px-1 py-0.5 bg-white rounded border border-stone-300 font-bold">Shift</kbd> Nitro
+            </div>
         </div>
 
-        <!-- Kanan Bawah: Speedometer & Tachometer -->
-        <div class="fixed bottom-28 md:bottom-6 right-1/2 translate-x-1/2 md:translate-x-0 md:right-6 atelier-panel rounded-2xl p-4 w-64">
+        <!-- Kanan Bawah: Speedometer, Gear & Tachometer -->
+        <div class="fixed bottom-28 md:bottom-6 right-1/2 translate-x-1/2 md:translate-x-0 md:right-6 frosted-panel rounded-2xl p-4 w-64">
             <div class="flex items-baseline justify-between">
                 <div>
-                    <span id="hud-speed" class="font-display text-4xl font-bold text-[#16181d] tracking-tight">0</span>
-                    <span class="text-xs font-bold text-[#c82333] ml-1">KM/H</span>
+                    <span id="hud-speed" class="font-mono-tech text-4xl font-extrabold text-[#14171c] tracking-tight">0</span>
+                    <span class="text-xs font-bold text-[#d9381e] ml-1">KM/H</span>
                 </div>
                 <div class="text-right">
                     <span class="text-[10px] text-stone-500 block font-bold">GEAR</span>
-                    <span id="hud-gear" class="font-display text-2xl font-bold text-[#16181d]">N</span>
+                    <span id="hud-gear" class="font-mono-tech text-2xl font-extrabold text-[#14171c]">N</span>
                 </div>
             </div>
             <div class="mt-2">
-                <div class="flex justify-between text-[10px] font-bold text-stone-500 mb-1">
-                    <span>RPM</span>
-                    <span id="hud-nitro-status" class="text-[#b08d57]">NITRO 100%</span>
+                <div class="flex justify-between text-[10px] font-mono-tech font-bold text-stone-500 mb-1">
+                    <span id="hud-drift-badge">GRIP</span>
+                    <span id="hud-nitro-status" class="text-[#b8860b]">NITRO 100%</span>
                 </div>
                 <div class="w-full h-2.5 bg-stone-200 rounded-full overflow-hidden p-0.5">
-                    <div id="hud-rpm-bar" class="h-full rounded-full bg-gradient-to-r from-[#16181d] via-[#b08d57] to-[#c82333] transition-all duration-75" style="width: 10%"></div>
+                    <div id="hud-rpm-bar" class="h-full rounded-full bg-gradient-to-r from-[#14171c] via-[#b8860b] to-[#d9381e] transition-all duration-75" style="width: 10%"></div>
                 </div>
             </div>
         </div>
@@ -557,74 +556,70 @@
         <!-- Mobile Touch Controls -->
         <div class="fixed bottom-4 left-4 right-4 flex justify-between items-end md:hidden pointer-events-auto">
             <div class="flex gap-2">
-                <button id="touch-left" class="touch-btn w-14 h-14 rounded-2xl atelier-panel flex items-center justify-center text-xl font-bold text-[#16181d]">◀</button>
-                <button id="touch-right" class="touch-btn w-14 h-14 rounded-2xl atelier-panel flex items-center justify-center text-xl font-bold text-[#16181d]">▶</button>
+                <button id="touch-left" class="touch-btn w-14 h-14 rounded-2xl frosted-panel flex items-center justify-center text-xl font-bold text-[#14171c]">◀</button>
+                <button id="touch-right" class="touch-btn w-14 h-14 rounded-2xl frosted-panel flex items-center justify-center text-xl font-bold text-[#14171c]">▶</button>
             </div>
             <div class="flex gap-2">
-                <button id="touch-nitro" class="touch-btn px-3.5 h-14 rounded-2xl bg-[#b08d57] text-white font-display font-bold text-xs shadow-lg">NOS</button>
-                <button id="touch-brake" class="touch-btn w-14 h-14 rounded-2xl bg-[#16181d] text-white font-bold text-xs shadow-lg">REM</button>
-                <button id="touch-gas" class="touch-btn w-16 h-14 rounded-2xl bg-[#c82333] text-white font-bold text-xs shadow-lg">GAS</button>
+                <button id="touch-nitro" class="touch-btn px-3 h-14 rounded-2xl bg-[#b8860b] text-white font-mono-tech font-bold text-xs shadow-lg">NOS</button>
+                <button id="touch-brake" class="touch-btn w-14 h-14 rounded-2xl bg-[#14171c] text-white font-bold text-xs shadow-lg">REM</button>
+                <button id="touch-gas" class="touch-btn w-16 h-14 rounded-2xl bg-[#d9381e] text-white font-bold text-xs shadow-lg">GAS</button>
             </div>
         </div>
     </div>
 
     <!-- ===================================================================== -->
-    <!-- 8. MODAL CHANGELOGS v4.0 & SPESIFIKASI ATELIER                        -->
+    <!-- 8. MODAL CHANGELOGS v5.0 & PANDUAN                                    -->
     <!-- ===================================================================== -->
     <div id="info-modal" class="hidden fixed inset-0 z-50 bg-stone-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="atelier-panel rounded-3xl max-w-2xl w-full max-h-[86vh] flex flex-col overflow-hidden">
+        <div class="frosted-panel rounded-3xl max-w-2xl w-full max-h-[86vh] flex flex-col overflow-hidden">
             <div class="p-4 sm:p-5 border-b border-stone-200 flex items-center justify-between bg-white/70">
                 <div class="flex items-center gap-3">
-                    <div class="w-9 h-9 rounded-xl bg-[#16181d] text-white flex items-center justify-center font-display font-bold">67</div>
+                    <div class="w-9 h-9 rounded-xl bg-[#14171c] text-white flex items-center justify-center font-mono-tech font-bold">67</div>
                     <div>
-                        <h3 class="font-display text-sm sm:text-base font-bold text-[#16181d]">SANO GARAGE 67 — CHANGELOGS</h3>
-                        <p class="text-xs text-stone-500">v4.0 Concours & Track Atelier Edition</p>
+                        <h3 class="text-sm sm:text-base font-extrabold text-[#14171c]">SANO GARAGE 67 — CHANGELOGS</h3>
+                        <p class="text-xs text-stone-500">v5.0 Open World & Real-Time Audio Edition</p>
                     </div>
                 </div>
                 <button onclick="closeInfoModal()" class="w-8 h-8 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-800 flex items-center justify-center font-bold">✕</button>
             </div>
 
             <div class="flex border-b border-stone-200 bg-stone-100/60 px-4 pt-2 gap-2">
-                <button id="tab-btn-changelog" onclick="switchModalTab('changelog')" class="px-4 py-2.5 text-xs font-display font-bold border-b-2 border-[#c82333] text-[#c82333]">
-                    📋 CHANGELOGS v4.0
+                <button id="tab-btn-changelog" onclick="switchModalTab('changelog')" class="px-4 py-2.5 text-xs font-bold border-b-2 border-[#d9381e] text-[#d9381e]">
+                    📋 CHANGELOGS v5.0
                 </button>
-                <button id="tab-btn-roadmap" onclick="switchModalTab('roadmap')" class="px-4 py-2.5 text-xs font-display font-bold border-b-2 border-transparent text-stone-500 hover:text-[#16181d]">
-                    🏆 FITUR UTAMA ATELIER
+                <button id="tab-btn-roadmap" onclick="switchModalTab('roadmap')" class="px-4 py-2.5 text-xs font-bold border-b-2 border-transparent text-stone-500 hover:text-[#14171c]">
+                    🌍 PANDUAN OPEN WORLD & RADIO
                 </button>
             </div>
 
             <div id="modal-content-changelog" class="p-4 sm:p-5 overflow-y-auto space-y-3 text-xs sm:text-sm">
                 <div class="p-4 rounded-2xl bg-white border border-stone-200 shadow-sm">
                     <div class="flex items-center justify-between mb-2">
-                        <span class="font-display font-bold text-[#16181d]">v4.0 — CONCOURS & TRACK ATELIER EDITION</span>
-                        <span class="px-2 py-0.5 rounded bg-[#c82333] text-white text-[10px] font-bold">AKTIF</span>
+                        <span class="font-extrabold text-[#14171c]">v5.0 — OPEN WORLD & REAL-TIME AUDIO EDITION</span>
+                        <span class="px-2 py-0.5 rounded bg-[#d9381e] text-white text-[10px] font-bold">TERBARU</span>
                     </div>
                     <ul class="space-y-2 text-stone-700 list-disc pl-4">
-                        <li><b>Editorial Luxury Motorsport Aesthetic:</b> Desain ulang total meninggalkan tema neon gelap menuju palet <i>Warm Alabaster, Carbon Slate, & Racing Rosso</i> yang elegan ala studio konfigurator pabrikan eksotis.</li>
-                        <li><b>Separated Audio Mixer (BGM vs SFX):</b> Slider dan kontrol mute independen untuk <i>Ambient Lounge BGM</i> dan <i>In-Game Engine/Wrench/Nitro SFX</i>.</li>
-                        <li><b>Deep Mechanical Customization:</b>
-                            <br/>• <i>Mobil GT-R67:</i> Kap mesin Twin-Turbo Cutout, Center-Exit & Side-Pipe Exhaust, Bucket Seats & Rollcage interior, Livery Studio (Racing Stripes + Nomor 00–99), serta Stance Suspension.
-                            <br/>• <i>Motor Sano RR-67:</i> MotoGP Downforce Box Winglets, Underbelly & Dual High-Mount Exhaust, Rim Tape + Brembo Caliper, Carbon Engine Covers, Extended Drag Swingarm, dan Livery Studio.
-                        </li>
-                        <li><b>Studio Environment & Camera Presets:</b> Pilihan pencahayaan <i>Alabaster Daylight, Golden Hour,</i> dan <i>Night Showroom</i> serta 5 sudut kamera inspeksi.</li>
-                        <li><b>Dyno Test Mode & 0–100 km/h Telemetry:</b> Roller berputar real-time, grafik kurva HP & Torque, serta pencatat akselerasi 0–100 km/h dan Speed Trap di sirkuit pesisir.</li>
+                        <li><b>Real-Time Internet Radio Streamer:</b> Integrasi streaming musik live bebas royalti (<i>SomaFM Groove Salad, DEF CON Radio, Space Station, & Nightride Synthwave</i>) dengan visualizer audio real-time dan fallback synthesizer otomatis jika offline.</li>
+                        <li><b>Multi-Harmonic Engine, Turbo BOV & Tire Screech SFX:</b> Mesin disintesis menggunakan harmonik firing-order silinder asli, suara desis <i>Turbo Blow-Off Valve</i> saat melepas gas di RPM tinggi, decit ban saat drift/handbrake, serta letupan knalpot <i>backfire</i>.</li>
+                        <li><b>Infinite Procedural Open-World (Minecraft-Style Chunk Streaming):</b> Peta tanpa batas ke segala arah (360°) yang otomatis men-generate blok kota modern, jalan raya berpersimpangan, perbukitan/ramp lompatan, pepohonan, lampu jalan, dan <i>Speed-Trap Gates</i> dengan bonus Nitro.</li>
+                        <li><b>Live Radar Minimap & Frosted Titanium UI:</b> Tampilan baru bernuansa arsitektural modern dengan radar navigasi jalan raya real-time.</li>
                     </ul>
                 </div>
             </div>
 
             <div id="modal-content-roadmap" class="hidden p-4 sm:p-5 overflow-y-auto space-y-3 text-xs sm:text-sm">
                 <div class="p-3.5 rounded-2xl bg-white border border-stone-200">
-                    <div class="font-bold text-[#16181d] mb-1">1. Penyimpanan Build Permanen (Save / Load Preset)</div>
-                    <p class="text-stone-600">Gunakan tombol <b>💾 Save</b> dan <b>📂 Load</b> di kanan atas panel konfigurator untuk menyimpan racikan mobil dan motor favorit Anda langsung di browser (<code>localStorage</code>).</p>
+                    <div class="font-bold text-[#14171c] mb-1">1. Mendengarkan Radio Live Saat Modifikasi atau Free Roam</div>
+                    <p class="text-stone-600">Klik tombol <b>📻 Radio & Audio</b> di pojok kanan atas, pilih stasiun favorit Anda, dan tekan tombol <b>▶</b>. Volume radio terpisah sepenuhnya dari volume suara mesin & turbo.</p>
                 </div>
                 <div class="p-3.5 rounded-2xl bg-white border border-stone-200">
-                    <div class="font-bold text-[#16181d] mb-1">2. Pengujian Akselerasi 0–100 km/h & Top Speed</div>
-                    <p class="text-stone-600">Saat masuk ke mode <b>Test Drive</b>, sistem telemetri otomatis menghitung waktu akselerasi dari 0 hingga 100 km/h begitu Anda menginjak pedal gas, lengkap dengan efek FOV warp saat Nitro aktif.</p>
+                    <div class="font-bold text-[#14171c] mb-1">2. Eksplorasi Infinite Open-World & Drift Handbrake</div>
+                    <p class="text-stone-600">Gunakan <b>WASD / Panah</b> untuk mengemudi bebas ke arah mana saja tanpa batas dinding. Tekan <b>Space</b> untuk handbrake drift (memicu decit ban) dan <b>Shift</b> untuk mengaktifkan Nitro Boost. Lewati gerbang <i>Speed-Trap</i> bercahaya emas untuk mengisi ulang Nitro penuh!</p>
                 </div>
             </div>
 
             <div class="p-4 border-t border-stone-200 flex justify-end bg-white/70">
-                <button onclick="closeInfoModal()" class="btn-tactile px-5 py-2 rounded-xl bg-[#16181d] text-white font-display text-xs font-bold">
+                <button onclick="closeInfoModal()" class="btn-tactile px-5 py-2 rounded-xl bg-[#14171c] text-white font-bold text-xs">
                     TUTUP
                 </button>
             </div>
@@ -632,138 +627,242 @@
     </div>
 
     <!-- Toast Notifikasi -->
-    <div id="toast-msg" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 atelier-dark-pill px-4 py-2 rounded-full text-xs font-bold opacity-0 pointer-events-none transition-opacity duration-300">
-        Part terpasang!
+    <div id="toast-msg" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 titanium-pill px-4 py-2 rounded-full text-xs font-bold opacity-0 pointer-events-none transition-opacity duration-300">
+        Notifikasi
     </div>
 
     <script>
         // ============================================================================
-        // 1. SEPARATED AUDIO ENGINE: BGM LOUNGE SYNTH VS IN-GAME ENGINE/MECHANICAL SFX
+        // 1. REAL-TIME INTERNET RADIO STREAMER + MULTI-HARMONIC ENGINE/TURBO SFX
         // ============================================================================
-        class SanoSeparatedAudio {
+        const RADIO_STATIONS = [
+            { name: 'SomaFM: Groove Salad', genre: 'Ambient / Chillout', url: 'https://ice1.somafm.com/groovesalad-128-mp3' },
+            { name: 'SomaFM: DEF CON Radio', genre: 'Electronic / Cyber', url: 'https://ice1.somafm.com/defcon-128-mp3' },
+            { name: 'SomaFM: Space Station', genre: 'Spaced-Out Midtempo', url: 'https://ice1.somafm.com/spacestation-128-mp3' },
+            { name: 'Nightride FM: Synthwave', genre: 'Outrun / Darksynth', url: 'https://stream.nightride.fm/nightride.mp3' }
+        ];
+
+        class SanoRealTimeAudioSystem {
             constructor() {
                 this.ctx = null;
-                this.bgmVolume = 0.45;
-                this.sfxVolume = 0.80;
+                this.bgmVolume = 0.55;
+                this.sfxVolume = 0.85;
                 this.bgmMuted = false;
                 this.sfxMuted = false;
 
-                // BGM Nodes
-                this.bgmGain = null;
-                this.bgmTimer = null;
-                this.chordIndex = 0;
+                // HTML5 Live Radio Streamer
+                this.radioEl = new Audio();
+                this.radioEl.crossOrigin = 'anonymous';
+                this.radioEl.preload = 'none';
+                this.currentStationIdx = 0;
+                this.isRadioPlaying = false;
+                this.useFallbackSynth = false;
+                this.fallbackTimer = null;
+                this.fallbackChordIdx = 0;
 
-                // Engine SFX Nodes
-                this.osc1 = null;
-                this.osc2 = null;
-                this.subOsc = null;
+                // Multi-Harmonic Engine Nodes
+                this.engineOsc1 = null;
+                this.engineOsc2 = null;
+                this.engineOsc3 = null;
+                this.subBassOsc = null;
                 this.engineFilter = null;
                 this.engineGain = null;
+
+                // Tire Screech Nodes
+                this.screechGain = null;
+                this.screechFilter = null;
+
                 this.isEngineInit = false;
+                this.setupRadioEvents();
             }
 
-            init() {
+            setupRadioEvents() {
+                this.radioEl.addEventListener('playing', () => {
+                    this.useFallbackSynth = false;
+                    this.stopFallbackSynth();
+                    updateRadioUIState('LIVE STREAMING', true);
+                });
+                this.radioEl.addEventListener('waiting', () => {
+                    updateRadioUIState('BUFFERING STREAM...', true);
+                });
+                this.radioEl.addEventListener('error', () => {
+                    if (this.isRadioPlaying) {
+                        this.useFallbackSynth = true;
+                        this.startFallbackSynth();
+                        updateRadioUIState('OFFLINE SYNTH FALLBACK', true);
+                    }
+                });
+            }
+
+            initContext() {
                 if (!this.ctx) {
                     const AudioCtx = window.AudioContext || window.webkitAudioContext;
                     this.ctx = new AudioCtx();
-                    this.setupBgmChannel();
-                    this.setupEngineChannel();
+                    this.setupMultiHarmonicEngine();
+                    this.setupTireScreech();
                 }
                 if (this.ctx.state === 'suspended') {
                     this.ctx.resume();
                 }
             }
 
-            // --- CHANNEL 1: AMBIENT CONCOURS LOUNGE BGM ---
-            setupBgmChannel() {
-                this.bgmGain = this.ctx.createGain();
-                this.bgmGain.gain.value = this.bgmMuted ? 0 : this.bgmVolume * 0.14;
-                this.bgmGain.connect(this.ctx.destination);
+            // --- CHANNEL 1: LIVE INTERNET RADIO STREAMER ---
+            toggleRadio() {
+                this.initContext();
+                if (this.isRadioPlaying) {
+                    this.isRadioPlaying = false;
+                    this.radioEl.pause();
+                    this.stopFallbackSynth();
+                    updateRadioUIState('PAUSED', false);
+                } else {
+                    this.isRadioPlaying = true;
+                    this.playStation(this.currentStationIdx);
+                }
+            }
 
-                // Warm Rhodes/Pad Chord Progression (Fmaj7 -> Em7 -> Dm7 -> Cmaj7)
+            playStation(idx) {
+                this.initContext();
+                this.currentStationIdx = idx;
+                this.isRadioPlaying = true;
+                const st = RADIO_STATIONS[idx];
+                document.getElementById('radio-station-name').innerText = st.name;
+                document.getElementById('header-radio-label').innerText = st.name.replace('SomaFM: ', '');
+
+                [0, 1, 2, 3].forEach(i => {
+                    const btn = document.getElementById(`st-btn-${i}`);
+                    if (!btn) return;
+                    btn.className = i === idx
+                        ? 'px-2 py-1.5 rounded-lg text-[10px] font-bold bg-[#14171c] text-white truncate'
+                        : 'px-2 py-1.5 rounded-lg text-[10px] font-bold bg-stone-100 text-stone-700 hover:bg-stone-200 truncate';
+                });
+
+                this.radioEl.src = st.url;
+                this.radioEl.volume = this.bgmMuted ? 0 : this.bgmVolume;
+                updateRadioUIState('CONNECTING...', true);
+
+                const playPromise = this.radioEl.play();
+                if (playPromise !== undefined) {
+                    playPromise.catch(() => {
+                        this.useFallbackSynth = true;
+                        this.startFallbackSynth();
+                        updateRadioUIState('SYNTH RADIO MODE', true);
+                    });
+                }
+            }
+
+            startFallbackSynth() {
+                if (this.fallbackTimer || !this.ctx) return;
                 const chords = [
                     [174.61, 220.00, 261.63, 329.63],
                     [164.81, 196.00, 246.94, 293.66],
                     [146.83, 174.61, 220.00, 261.63],
                     [130.81, 164.81, 196.00, 246.94]
                 ];
-
-                const playChord = () => {
-                    if (!this.ctx || this.bgmMuted || this.bgmVolume <= 0.01) return;
+                const trigger = () => {
+                    if (!this.isRadioPlaying || this.bgmMuted || this.bgmVolume <= 0.01) return;
                     const now = this.ctx.currentTime;
-                    const notes = chords[this.chordIndex % chords.length];
-                    this.chordIndex++;
-
-                    notes.forEach((freq) => {
+                    const notes = chords[this.fallbackChordIdx++ % chords.length];
+                    notes.forEach(f => {
                         const osc = this.ctx.createOscillator();
-                        const noteGain = this.ctx.createGain();
-                        const lpf = this.ctx.createBiquadFilter();
-
+                        const g = this.ctx.createGain();
                         osc.type = 'sine';
-                        osc.frequency.setValueAtTime(freq, now);
-
-                        lpf.type = 'lowpass';
-                        lpf.frequency.value = 620;
-
-                        noteGain.gain.setValueAtTime(0.001, now);
-                        noteGain.gain.linearRampToValueAtTime(0.18, now + 0.6);
-                        noteGain.gain.exponentialRampToValueAtTime(0.001, now + 3.4);
-
-                        osc.connect(lpf);
-                        lpf.connect(noteGain);
-                        noteGain.connect(this.bgmGain);
-
+                        osc.frequency.setValueAtTime(f, now);
+                        g.gain.setValueAtTime(0.001, now);
+                        g.gain.linearRampToValueAtTime(0.035 * this.bgmVolume, now + 0.5);
+                        g.gain.exponentialRampToValueAtTime(0.001, now + 3.1);
+                        osc.connect(g);
+                        g.connect(this.ctx.destination);
                         osc.start(now);
-                        osc.stop(now + 3.5);
+                        osc.stop(now + 3.2);
                     });
                 };
+                trigger();
+                this.fallbackTimer = setInterval(trigger, 3200);
+            }
 
-                playChord();
-                this.bgmTimer = setInterval(playChord, 3400);
+            stopFallbackSynth() {
+                if (this.fallbackTimer) {
+                    clearInterval(this.fallbackTimer);
+                    this.fallbackTimer = null;
+                }
             }
 
             setBgmVolume(val) {
                 this.bgmVolume = val / 100;
-                if (this.bgmGain && this.ctx) {
-                    this.bgmGain.gain.setTargetAtTime(this.bgmMuted ? 0 : this.bgmVolume * 0.14, this.ctx.currentTime, 0.05);
-                }
+                this.radioEl.volume = this.bgmMuted ? 0 : this.bgmVolume;
             }
 
             toggleBgmMute() {
-                this.init();
                 this.bgmMuted = !this.bgmMuted;
-                this.setBgmVolume(this.bgmVolume * 100);
+                this.radioEl.volume = this.bgmMuted ? 0 : this.bgmVolume;
                 return this.bgmMuted;
             }
 
-            // --- CHANNEL 2: IN-GAME ENGINE & MECHANICAL SFX ---
-            setupEngineChannel() {
-                this.osc1 = this.ctx.createOscillator();
-                this.osc2 = this.ctx.createOscillator();
-                this.subOsc = this.ctx.createOscillator();
+            // --- CHANNEL 2: MULTI-HARMONIC ENGINE, TURBO BOV & TIRE SCREECH SFX ---
+            setupMultiHarmonicEngine() {
+                this.engineOsc1 = this.ctx.createOscillator();
+                this.engineOsc2 = this.ctx.createOscillator();
+                this.engineOsc3 = this.ctx.createOscillator();
+                this.subBassOsc = this.ctx.createOscillator();
+
+                this.engineOsc1.type = 'sawtooth';
+                this.engineOsc2.type = 'square';
+                this.engineOsc3.type = 'triangle';
+                this.subBassOsc.type = 'sine';
+
+                const osc2Gain = this.ctx.createGain();
+                osc2Gain.gain.value = 0.28;
+                const osc3Gain = this.ctx.createGain();
+                osc3Gain.gain.value = 0.45;
+
                 this.engineFilter = this.ctx.createBiquadFilter();
-                this.engineGain = this.ctx.createGain();
-
-                this.osc1.type = 'sawtooth';
-                this.osc2.type = 'triangle';
-                this.subOsc.type = 'sine';
-
                 this.engineFilter.type = 'lowpass';
-                this.engineFilter.frequency.value = 300;
-                this.engineFilter.Q.value = 3.2;
+                this.engineFilter.frequency.value = 280;
+                this.engineFilter.Q.value = 3.6;
 
+                this.engineGain = this.ctx.createGain();
                 this.engineGain.gain.value = 0;
 
-                this.osc1.connect(this.engineFilter);
-                this.osc2.connect(this.engineFilter);
-                this.subOsc.connect(this.engineFilter);
+                this.engineOsc1.connect(this.engineFilter);
+                this.engineOsc2.connect(osc2Gain);
+                osc2Gain.connect(this.engineFilter);
+                this.engineOsc3.connect(osc3Gain);
+                osc3Gain.connect(this.engineFilter);
+                this.subBassOsc.connect(this.engineFilter);
+
                 this.engineFilter.connect(this.engineGain);
                 this.engineGain.connect(this.ctx.destination);
 
-                this.osc1.start();
-                this.osc2.start();
-                this.subOsc.start();
+                this.engineOsc1.start();
+                this.engineOsc2.start();
+                this.engineOsc3.start();
+                this.subBassOsc.start();
                 this.isEngineInit = true;
+            }
+
+            setupTireScreech() {
+                const bufferSize = this.ctx.sampleRate * 1.5;
+                const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = Math.random() * 2 - 1;
+                }
+                const noise = this.ctx.createBufferSource();
+                noise.buffer = buffer;
+                noise.loop = true;
+
+                this.screechFilter = this.ctx.createBiquadFilter();
+                this.screechFilter.type = 'bandpass';
+                this.screechFilter.frequency.value = 1450;
+                this.screechFilter.Q.value = 8.5;
+
+                this.screechGain = this.ctx.createGain();
+                this.screechGain.gain.value = 0;
+
+                noise.connect(this.screechFilter);
+                this.screechFilter.connect(this.screechGain);
+                this.screechGain.connect(this.ctx.destination);
+                noise.start();
             }
 
             setSfxVolume(val) {
@@ -771,122 +870,149 @@
             }
 
             toggleSfxMute() {
-                this.init();
+                this.initContext();
                 this.sfxMuted = !this.sfxMuted;
-                if (this.sfxMuted && this.engineGain && this.ctx) {
-                    this.engineGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.04);
+                if (this.sfxMuted && this.ctx) {
+                    if (this.engineGain) this.engineGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.04);
+                    if (this.screechGain) this.screechGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.04);
                 }
                 return this.sfxMuted;
             }
 
-            playClick(pitch = 640) {
+            playClick(pitch = 660) {
                 if (this.sfxMuted || this.sfxVolume <= 0.01) return;
-                this.init();
+                this.initContext();
                 const now = this.ctx.currentTime;
                 const osc = this.ctx.createOscillator();
-                const gain = this.ctx.createGain();
+                const g = this.ctx.createGain();
                 osc.type = 'triangle';
                 osc.frequency.setValueAtTime(pitch, now);
-                osc.frequency.exponentialRampToValueAtTime(160, now + 0.05);
-                gain.gain.setValueAtTime(0.11 * this.sfxVolume, now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
-                osc.connect(gain);
-                gain.connect(this.ctx.destination);
+                osc.frequency.exponentialRampToValueAtTime(170, now + 0.048);
+                g.gain.setValueAtTime(0.11 * this.sfxVolume, now);
+                g.gain.exponentialRampToValueAtTime(0.001, now + 0.052);
+                osc.connect(g);
+                g.connect(this.ctx.destination);
                 osc.start(now);
-                osc.stop(now + 0.06);
+                osc.stop(now + 0.055);
             }
 
             playWrenchInstall() {
                 if (this.sfxMuted || this.sfxVolume <= 0.01) return;
-                this.init();
+                this.initContext();
                 const now = this.ctx.currentTime;
                 for (let i = 0; i < 3; i++) {
-                    const t = now + i * 0.042;
+                    const t = now + i * 0.04;
                     const osc = this.ctx.createOscillator();
-                    const gain = this.ctx.createGain();
+                    const g = this.ctx.createGain();
                     osc.type = 'square';
-                    osc.frequency.setValueAtTime(240 + i * 70, t);
-                    osc.frequency.exponentialRampToValueAtTime(95, t + 0.032);
-                    gain.gain.setValueAtTime(0.08 * this.sfxVolume, t);
-                    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.036);
-                    osc.connect(gain);
-                    gain.connect(this.ctx.destination);
+                    osc.frequency.setValueAtTime(250 + i * 75, t);
+                    osc.frequency.exponentialRampToValueAtTime(95, t + 0.03);
+                    g.gain.setValueAtTime(0.08 * this.sfxVolume, t);
+                    g.gain.exponentialRampToValueAtTime(0.001, t + 0.035);
+                    osc.connect(g);
+                    g.connect(this.ctx.destination);
                     osc.start(t);
-                    osc.stop(t + 0.04);
+                    osc.stop(t + 0.038);
                 }
             }
 
-            playBackfire() {
+            // Turbo Blow-Off Valve Flutter + Exhaust Backfire Pop
+            playTurboFlutterAndPop() {
                 if (this.sfxMuted || this.sfxVolume <= 0.01 || !this.ctx) return;
                 const now = this.ctx.currentTime;
-                const bufferSize = this.ctx.sampleRate * 0.13;
-                const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
-                const data = buffer.getChannelData(0);
-                for (let i = 0; i < bufferSize; i++) {
-                    data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.25));
+
+                // 1. Exhaust Backfire Crack
+                const bSize = Math.floor(this.ctx.sampleRate * 0.14);
+                const buf = this.ctx.createBuffer(1, bSize, this.ctx.sampleRate);
+                const d = buf.getChannelData(0);
+                for (let i = 0; i < bSize; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bSize * 0.22));
+                const src = this.ctx.createBufferSource();
+                src.buffer = buf;
+
+                const bp = this.ctx.createBiquadFilter();
+                bp.type = 'bandpass';
+                bp.frequency.value = 380;
+
+                const g1 = this.ctx.createGain();
+                g1.gain.setValueAtTime(0.32 * this.sfxVolume, now);
+                g1.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+                src.connect(bp); bp.connect(g1); g1.connect(this.ctx.destination);
+                src.start(now);
+
+                // 2. Turbo BOV Flutter (3 rapid high-pitched chirps)
+                for (let j = 0; j < 3; j++) {
+                    const t = now + j * 0.055;
+                    const osc = this.ctx.createOscillator();
+                    const g2 = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(2600 - j * 320, t);
+                    osc.frequency.exponentialRampToValueAtTime(1100, t + 0.045);
+                    g2.gain.setValueAtTime(0.06 * this.sfxVolume * (1 - j * 0.25), t);
+                    g2.gain.exponentialRampToValueAtTime(0.001, t + 0.048);
+                    osc.connect(g2); g2.connect(this.ctx.destination);
+                    osc.start(t); osc.stop(t + 0.05);
                 }
-                const noise = this.ctx.createBufferSource();
-                noise.buffer = buffer;
-
-                const filter = this.ctx.createBiquadFilter();
-                filter.type = 'bandpass';
-                filter.frequency.value = 390;
-
-                const gain = this.ctx.createGain();
-                gain.gain.setValueAtTime(0.28 * this.sfxVolume, now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
-
-                noise.connect(filter);
-                filter.connect(gain);
-                gain.connect(this.ctx.destination);
-                noise.start(now);
             }
 
-            updateEngineSound(rpmNorm, isActive, vehicleType, exhaustType, isBoost) {
+            updateEngineAndTireSound(rpmNorm, isActive, vehicleType, exhaustType, isBoost, driftIntensity = 0) {
                 if (!this.ctx || !this.isEngineInit) return;
                 const now = this.ctx.currentTime;
 
                 if (this.sfxMuted || this.sfxVolume <= 0.01 || !isActive) {
-                    this.engineGain.gain.setTargetAtTime(0, now, 0.06);
+                    this.engineGain.gain.setTargetAtTime(0, now, 0.05);
+                    if (this.screechGain) this.screechGain.gain.setTargetAtTime(0, now, 0.05);
                     return;
                 }
 
-                // Profil akustik berbeda antara Mobil V8 dan Motor Inline-4
+                // Harmonik Firing Order: V8 Cross-Plane vs Inline-4 High-Rev
                 const baseFreq = vehicleType === 'car'
-                    ? 35 + rpmNorm * 150
-                    : 56 + rpmNorm * 270;
+                    ? 34 + rpmNorm * 155
+                    : 54 + rpmNorm * 285;
 
-                const isLoudExhaust = ['quad_titanium', 'side_pipes', 'gp_titanium', 'high_mount'].includes(exhaustType);
-                const cutoff = (isLoudExhaust ? 680 : 320) + rpmNorm * (isLoudExhaust ? 2400 : 1200) + (isBoost ? 850 : 0);
-                const targetGain = ((isLoudExhaust ? 0.13 : 0.08) + rpmNorm * 0.075) * this.sfxVolume;
+                const isRaceExhaust = ['quad_titanium', 'side_pipes', 'gp_titanium', 'high_mount'].includes(exhaustType);
+                const cutoff = (isRaceExhaust ? 740 : 340) + rpmNorm * (isRaceExhaust ? 2500 : 1250) + (isBoost ? 900 : 0);
+                const gainVal = ((isRaceExhaust ? 0.12 : 0.075) + rpmNorm * 0.07) * this.sfxVolume;
 
-                this.osc1.frequency.setTargetAtTime(baseFreq, now, 0.035);
-                this.osc2.frequency.setTargetAtTime(baseFreq * (vehicleType === 'car' ? 1.5 : 2.0), now, 0.035);
-                this.subOsc.frequency.setTargetAtTime(baseFreq * 0.5, now, 0.035);
+                this.engineOsc1.frequency.setTargetAtTime(baseFreq, now, 0.03);
+                this.engineOsc2.frequency.setTargetAtTime(baseFreq * (vehicleType === 'car' ? 1.5 : 2.0), now, 0.03);
+                this.engineOsc3.frequency.setTargetAtTime(baseFreq * (vehicleType === 'car' ? 2.5 : 3.0), now, 0.03);
+                this.subBassOsc.frequency.setTargetAtTime(baseFreq * 0.5, now, 0.03);
 
-                this.engineFilter.frequency.setTargetAtTime(cutoff, now, 0.045);
-                this.engineGain.gain.setTargetAtTime(targetGain, now, 0.045);
+                this.engineFilter.frequency.setTargetAtTime(cutoff, now, 0.04);
+                this.engineGain.gain.setTargetAtTime(gainVal, now, 0.04);
+
+                if (this.screechGain) {
+                    const targetScreech = Math.min(0.09, driftIntensity * 0.09) * this.sfxVolume;
+                    this.screechGain.gain.setTargetAtTime(targetScreech, now, 0.05);
+                }
             }
         }
 
-        const audioSystem = new SanoSeparatedAudio();
+        const audioSystem = new SanoRealTimeAudioSystem();
+
+        function updateRadioUIState(statusText, isPlaying) {
+            const stEl = document.getElementById('radio-status-text');
+            const playBtn = document.getElementById('btn-radio-play');
+            const dot = document.getElementById('header-radio-dot');
+            if (stEl) stEl.innerText = statusText;
+            if (playBtn) playBtn.innerText = isPlaying ? '⏸' : '▶';
+            if (dot) {
+                dot.className = isPlaying
+                    ? 'w-2 h-2 rounded-full bg-[#d9381e] animate-pulse'
+                    : 'w-2 h-2 rounded-full bg-stone-400';
+            }
+        }
 
         function toggleAudioPopover() {
-            audioSystem.init();
-            const pop = document.getElementById('audio-mixer-popover');
-            pop.classList.toggle('hidden');
+            audioSystem.initContext();
+            document.getElementById('audio-mixer-popover').classList.toggle('hidden');
             audioSystem.playClick(700);
         }
 
-        function updateBgmVolume(val) {
-            audioSystem.init();
-            audioSystem.setBgmVolume(val);
-        }
-
-        function updateSfxVolume(val) {
-            audioSystem.init();
-            audioSystem.setSfxVolume(val);
-        }
+        function toggleRadioPlayback() { audioSystem.toggleRadio(); }
+        function selectRadioStation(idx) { audioSystem.playStation(idx); }
+        function updateBgmVolume(val) { audioSystem.setBgmVolume(val); }
+        function updateSfxVolume(val) { audioSystem.setSfxVolume(val); }
 
         function toggleBgmMute() {
             const muted = audioSystem.toggleBgmMute();
@@ -894,7 +1020,7 @@
             btn.innerText = muted ? 'MUTED' : 'AKTIF';
             btn.className = muted
                 ? 'px-2 py-0.5 rounded bg-stone-300 text-stone-700 text-[10px]'
-                : 'px-2 py-0.5 rounded bg-[#16181d] text-white text-[10px]';
+                : 'px-2 py-0.5 rounded bg-[#14171c] text-white text-[10px]';
         }
 
         function toggleSfxMute() {
@@ -903,38 +1029,58 @@
             btn.innerText = muted ? 'MUTED' : 'AKTIF';
             btn.className = muted
                 ? 'px-2 py-0.5 rounded bg-stone-300 text-stone-700 text-[10px]'
-                : 'px-2 py-0.5 rounded bg-[#16181d] text-white text-[10px]';
+                : 'px-2 py-0.5 rounded bg-[#14171c] text-white text-[10px]';
+        }
+
+        function drawRadioVisualizer(timeSec) {
+            const canvas = document.getElementById('radio-visualizer');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width, h = canvas.height;
+            ctx.clearRect(0, 0, w, h);
+
+            const bars = 26;
+            const barW = (w / bars) - 2;
+            for (let i = 0; i < bars; i++) {
+                let amp = 0.12;
+                if (audioSystem.isRadioPlaying && !audioSystem.bgmMuted) {
+                    amp = 0.22 + 0.68 * Math.abs(Math.sin(timeSec * 5.5 + i * 0.65) * Math.cos(timeSec * 3.1 - i * 0.4));
+                }
+                const bh = Math.max(3, amp * (h - 6));
+                ctx.fillStyle = i % 3 === 0 ? '#d9381e' : '#14171c';
+                ctx.fillRect(i * (barW + 2) + 1, h - bh - 3, barW, bh);
+            }
         }
 
         // ============================================================================
-        // 2. DATA KUSTOMISASI MENDALAM (GT-R67 SUPERCAR & SANO RR-67 SUPERBIKE)
+        // 2. DATA KUSTOMISASI KENDARAAN (GT-R67 SUPERCAR & SANO RR-67 SUPERBIKE)
         // ============================================================================
         const CONCOURS_COLORS = [
-            { name: 'Rosso Corsa', hex: '#c82333' },
-            { name: 'Alabaster Chalk', hex: '#ece9e2' },
+            { name: 'Vermilion Corsa', hex: '#d9381e' },
+            { name: 'Warm Limestone', hex: '#ece9e2' },
             { name: 'Obsidian Carbon', hex: '#181a1f' },
-            { name: 'Gentian Sapphire', hex: '#163a70' },
+            { name: 'Cobalt Sapphire', hex: '#163a70' },
             { name: 'British Racing Green', hex: '#14452f' },
-            { name: 'Champagne Gold', hex: '#b08d57' },
+            { name: 'Motorsport Brass', hex: '#b8860b' },
             { name: 'Papaya Track', hex: '#e05a19' },
-            { name: 'Nardo Slate', hex: '#6c727c' },
-            { name: 'Viola Parsifae', hex: '#4c1d95' },
-            { name: 'Gulf Heritage Blue', hex: '#56a0d3' },
-            { name: 'Giallo Modena', hex: '#eab308' },
-            { name: 'GT Silver Metallic', hex: '#9ca3af' }
+            { name: 'Titanium Slate', hex: '#6c727c' },
+            { name: 'Royal Plum', hex: '#4c1d95' },
+            { name: 'Heritage Sky', hex: '#56a0d3' },
+            { name: 'Modena Yellow', hex: '#eab308' },
+            { name: 'Liquid Silver', hex: '#9ca3af' }
         ];
 
         const RIM_FINISHES = [
             { name: 'Brushed Alloy', hex: '#d1d5db' },
             { name: 'Satin Black', hex: '#18181b' },
             { name: 'Motorsport Bronze', hex: '#854d0e' },
-            { name: 'Champagne Gold', hex: '#b08d57' },
+            { name: 'Champagne Brass', hex: '#b8860b' },
             { name: 'Gunmetal Grey', hex: '#4b5563' },
-            { name: 'Racing Rosso', hex: '#c82333' }
+            { name: 'Vermilion Red', hex: '#d9381e' }
         ];
 
         const CALIPER_FINISHES = [
-            { name: 'Brembo Rosso', hex: '#c82333' },
+            { name: 'Brembo Red', hex: '#d9381e' },
             { name: 'Giallo Yellow', hex: '#eab308' },
             { name: 'Acid Lime', hex: '#65a30d' },
             { name: 'Obsidian Black', hex: '#18181b' }
@@ -943,37 +1089,37 @@
         const DEFAULT_CONFIGS = {
             car: {
                 activeTab: 'paint',
-                paintColor: '#c82333',
-                paintFinish: 'metallic',    // metallic, glossy, matte, pearl
-                frontAero: 'canards',       // stock, splitter, canards
-                widebody: 'riveted',        // stock, riveted
-                hood: 'carbon_vent',        // stock, carbon_vent, twinturbo_cutout
-                rearWing: 'gt_swan',        // stock, ducktail, gt_swan, drag_chute
-                exhaust: 'quad_titanium',   // quad_titanium, center_exit, side_pipes
-                rimStyle: 'split5',         // split5, mesh, turbofan, deepdish
+                paintColor: '#d9381e',
+                paintFinish: 'metallic',
+                frontAero: 'canards',
+                widebody: 'riveted',
+                hood: 'carbon_vent',
+                rearWing: 'gt_swan',
+                exhaust: 'quad_titanium',
+                rimStyle: 'split5',
                 rimColor: '#18181b',
-                caliperColor: '#c82333',
-                suspension: 'track_low',    // street, track_low, stance_camber
-                interior: 'bucket_cage',    // leather, bucket_cage
-                drlTint: 'clear_xenon',     // clear_xenon, yellow_gt, smoked
-                liveryStripe: 'dual_center',// none, dual_center, side_band
+                caliperColor: '#d9381e',
+                suspension: 'track_low',
+                interior: 'bucket_cage',
+                drlTint: 'clear_xenon',
+                liveryStripe: 'dual_center',
                 racingNumber: '67'
             },
             bike: {
                 activeTab: 'fairing',
                 fairingColor: '#ece9e2',
                 fairingFinish: 'metallic',
-                windscreen: 'gold_iridium', // clear, dark_smoke, gold_iridium
-                winglets: 'downforce_box',  // stock, dual_plane, downforce_box
-                tailSection: 'monoposto',   // stock, monoposto, endurance
-                exhaust: 'gp_titanium',     // underbelly, gp_titanium, high_mount
-                rimStyle: 'forged_y',       // spoke3, forged_y, carbon_aero
+                windscreen: 'gold_iridium',
+                winglets: 'downforce_box',
+                tailSection: 'monoposto',
+                exhaust: 'gp_titanium',
+                rimStyle: 'forged_y',
                 rimColor: '#18181b',
-                rimTapeColor: '#c82333',    // none, #c82333, #b08d57, #ffffff
-                caliperColor: '#b08d57',
-                suspension: 'ohlins_track', // ohlins_track, showa_red, drag_extended
-                protection: 'carbon_covers',// stock, carbon_covers
-                liveryStripe: 'gp_tri',     // none, gp_tri, classic_band
+                rimTapeColor: '#d9381e',
+                caliperColor: '#b8860b',
+                suspension: 'ohlins_track',
+                protection: 'carbon_covers',
+                liveryStripe: 'gp_tri',
                 racingNumber: '67'
             }
         };
@@ -986,28 +1132,28 @@
         const CUSTOM_TABS = {
             car: [
                 { id: 'paint', label: '🎨 Cat & Clearcoat' },
-                { id: 'aero', label: '🛡️ Aero, Kap & Wing' },
-                { id: 'wheels', label: '⚙️ Velg, Rem & Stance' },
-                { id: 'exhaust', label: '🔥 Knalpot & Interior' },
+                { id: 'aero', label: '🛡️ Aero & Bodykit' },
+                { id: 'wheels', label: '⚙️ Velg & Stance' },
+                { id: 'exhaust', label: '🔥 Knalpot & Kabin' },
                 { id: 'livery', label: '🏁 Livery & Nomor' }
             ],
             bike: [
                 { id: 'fairing', label: '🎨 Fairing & Visor' },
-                { id: 'aero', label: '🪽 Winglet & Buntut' },
-                { id: 'wheels', label: '⚙️ Velg, Rem & Fork' },
-                { id: 'exhaust', label: '🔥 Knalpot & Proteksi' },
+                { id: 'aero', label: '🪽 Winglet & Tail' },
+                { id: 'wheels', label: '⚙️ Velg & Suspensi' },
+                { id: 'exhaust', label: '🔥 Knalpot & Mesin' },
                 { id: 'livery', label: '🏁 Livery & Nomor' }
             ]
         };
 
         // ============================================================================
-        // 3. THREE.JS SCENE, ENVIRONMENT SWITCHER & CONCOURS ATELIER BAY 67
+        // 3. THREE.JS SCENE & INFINITE CHUNK-BASED PROCEDURAL OPEN WORLD
         // ============================================================================
         let scene, camera, renderer, controls;
-        let studioGroup, dynoGroup, trackGroup;
+        let studioGroup, dynoGroup, openWorldGroup;
         let carRoot, bikeRoot;
         let currentVehicleType = 'car';
-        let appState = 'loading'; // 'loading', 'menu', 'garage', 'dyno', 'drive'
+        let appState = 'loading';
         let studioEnv = 'day';
         let driveCamMode = 0;
 
@@ -1019,19 +1165,24 @@
 
         let isGarageRevving = false;
         let garageRevRpm = 0;
-
-        // Dyno Pull State
         let isDynoPulling = false;
         let dynoProgress = 0;
 
-        // Test Drive Physics & Telemetry
+        // Infinite Open World Chunk Streaming State (Minecraft-like chunks)
+        const CHUNK_SIZE = 120; // 120m x 120m per chunk
+        const RENDER_RADIUS = 2; // 5x5 chunks active around player (600m x 600m live radius)
+        const activeChunks = new Map();
+        const speedTrapGates = [];
+        let sharedRoadMat, sharedTerrainMat, sharedBuildingMat1, sharedBuildingMat2, sharedGlassMat, sharedTreeTrunkMat, sharedTreeLeafMat, sharedGateMat;
+
+        // Open World Vehicle Physics & Telemetry
         const driveState = {
-            x: 0, z: 0, heading: 0, speed: 0,
+            x: 0, y: 0, z: 0, heading: 0, speed: 0,
             steerAngle: 0, leanAngle: 0,
-            nitro: 100, isNitroActive: false, prevGas: false,
+            nitro: 100, isNitroActive: false, isDrifting: false, prevGas: false,
             accelStartTime: null, zeroToHundredTime: null, topSpeedKmh: 0
         };
-        const keys = { w: false, a: false, s: false, d: false, space: false };
+        const keys = { w: false, a: false, s: false, d: false, space: false, shift: false };
 
         let carbonTexture;
 
@@ -1039,30 +1190,26 @@
             const c = document.createElement('canvas');
             c.width = 64; c.height = 64;
             const ctx = c.getContext('2d');
-            ctx.fillStyle = '#14161b'; ctx.fillRect(0, 0, 64, 64);
-            ctx.fillStyle = '#252830';
+            ctx.fillStyle = '#14171c'; ctx.fillRect(0, 0, 64, 64);
+            ctx.fillStyle = '#252a34';
             ctx.fillRect(0, 0, 32, 32); ctx.fillRect(32, 32, 32, 32);
-            ctx.fillStyle = '#1c1e24';
-            ctx.fillRect(0, 16, 32, 16); ctx.fillRect(32, 0, 32, 16);
             const tex = new THREE.CanvasTexture(c);
             tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
             tex.repeat.set(16, 16);
             return tex;
         }
 
-        // Kanvas Tekstur Livery & Nomor Balap Dinamis (00 - 99)
         function createLiveryTexture(baseHex, stripeStyle, racingNum, isBike = false) {
             const c = document.createElement('canvas');
             c.width = 512; c.height = 512;
             const ctx = c.getContext('2d');
 
-            // Base Coat
             ctx.fillStyle = baseHex;
             ctx.fillRect(0, 0, 512, 512);
 
             const isLightBase = ['#ece9e2', '#eab308', '#9ca3af', '#56a0d3'].includes(baseHex.toLowerCase());
-            const primaryStripe = isLightBase ? '#16181d' : '#f6f4f0';
-            const accentStripe = baseHex.toLowerCase() === '#c82333' ? '#b08d57' : '#c82333';
+            const primaryStripe = isLightBase ? '#14171c' : '#f8f6f1';
+            const accentStripe = baseHex.toLowerCase() === '#d9381e' ? '#b8860b' : '#d9381e';
 
             if (stripeStyle === 'dual_center' || stripeStyle === 'gp_tri') {
                 ctx.fillStyle = primaryStripe;
@@ -1078,20 +1225,19 @@
                 ctx.fillRect(0, 274, 512, 16);
             }
 
-            // Racing Number Roundel
             if (racingNum !== 'NONE') {
                 ctx.save();
-                ctx.translate(256, isBike ? 256 : 256);
+                ctx.translate(256, 256);
                 ctx.fillStyle = '#ffffff';
                 ctx.beginPath();
                 ctx.arc(0, 0, 66, 0, Math.PI * 2);
                 ctx.fill();
                 ctx.lineWidth = 5;
-                ctx.strokeStyle = '#16181d';
+                ctx.strokeStyle = '#14171c';
                 ctx.stroke();
 
-                ctx.fillStyle = '#16181d';
-                ctx.font = 'bold 58px "Space Grotesk", sans-serif';
+                ctx.fillStyle = '#14171c';
+                ctx.font = '800 56px "JetBrains Mono", monospace';
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
                 ctx.fillText(racingNum, 0, 4);
@@ -1103,37 +1249,37 @@
             return tex;
         }
 
-        function createCircuitAsphaltTexture() {
+        function createHighwayAsphaltTexture() {
             const c = document.createElement('canvas');
             c.width = 256; c.height = 256;
             const ctx = c.getContext('2d');
-            ctx.fillStyle = '#262930';
+            ctx.fillStyle = '#252932';
             ctx.fillRect(0, 0, 256, 256);
-            for (let i = 0; i < 4500; i++) {
-                const v = 32 + Math.floor(Math.random() * 20);
-                ctx.fillStyle = `rgb(${v},${v+2},${v+4})`;
+            for (let i = 0; i < 3200; i++) {
+                const v = 34 + Math.floor(Math.random() * 18);
+                ctx.fillStyle = `rgb(${v},${v+2},${v+5})`;
                 ctx.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
             }
-            // Garis Pinggir Putih & Marka Tengah
-            ctx.fillStyle = '#f6f4f0';
-            ctx.fillRect(8, 0, 6, 256);
-            ctx.fillRect(242, 0, 6, 256);
-            ctx.fillStyle = 'rgba(246,244,240,0.65)';
-            ctx.fillRect(126, 20, 4, 90);
-            ctx.fillRect(126, 146, 4, 90);
+            // Garis Bahu Jalan & Marka Putus-putus
+            ctx.fillStyle = '#f8f6f1';
+            ctx.fillRect(10, 0, 6, 256);
+            ctx.fillRect(240, 0, 6, 256);
+            ctx.fillStyle = '#eab308';
+            ctx.fillRect(126, 16, 4, 92);
+            ctx.fillRect(126, 148, 4, 92);
             const tex = new THREE.CanvasTexture(c);
             tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-            tex.repeat.set(1, 80);
+            tex.repeat.set(1, 6);
             return tex;
         }
 
         function initThree() {
             const container = document.getElementById('canvas-container');
             scene = new THREE.Scene();
-            scene.background = new THREE.Color(0xebe7df);
-            scene.fog = new THREE.FogExp2(0xebe7df, 0.011);
+            scene.background = new THREE.Color(0xeae6de);
+            scene.fog = new THREE.FogExp2(0xeae6de, 0.0042);
 
-            camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 700);
+            camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 650);
             camera.position.set(4.4, 1.85, 4.8);
 
             renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -1158,7 +1304,7 @@
             setupLights();
             buildAtelierStudio();
             buildDynoRig();
-            buildCoastalTrack();
+            initOpenWorldSystem();
 
             buildCarModel();
             buildBikeModel();
@@ -1173,17 +1319,17 @@
         }
 
         function setupLights() {
-            hemiLight = new THREE.HemisphereLight(0xffffff, 0xd6d1c7, 0.92);
+            hemiLight = new THREE.HemisphereLight(0xffffff, 0xd6d1c7, 0.95);
             scene.add(hemiLight);
 
             keyLight = new THREE.DirectionalLight(0xfffcf5, 1.45);
-            keyLight.position.set(8, 16, 10);
+            keyLight.position.set(12, 22, 14);
             keyLight.castShadow = true;
             keyLight.shadow.mapSize.width = 2048;
             keyLight.shadow.mapSize.height = 2048;
             keyLight.shadow.camera.near = 1;
-            keyLight.shadow.camera.far = 50;
-            const d = 14;
+            keyLight.shadow.camera.far = 75;
+            const d = 22;
             keyLight.shadow.camera.left = -d;
             keyLight.shadow.camera.right = d;
             keyLight.shadow.camera.top = d;
@@ -1192,7 +1338,7 @@
             scene.add(keyLight);
 
             fillLight = new THREE.DirectionalLight(0xdbeafe, 0.65);
-            fillLight.position.set(-8, 6, -8);
+            fillLight.position.set(-10, 8, -10);
             scene.add(fillLight);
         }
 
@@ -1204,41 +1350,37 @@
                 const btn = document.getElementById(`env-${id}`);
                 if (!btn) return;
                 btn.className = id === mode
-                    ? 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-[#16181d] text-white'
-                    : 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-stone-600 hover:text-[#16181d]';
+                    ? 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-[#14171c] text-white'
+                    : 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-stone-600 hover:text-[#14171c]';
             });
 
             if (mode === 'day') {
-                scene.background = new THREE.Color(0xebe7df);
-                scene.fog.color.setHex(0xebe7df);
+                scene.background = new THREE.Color(0xeae6de);
+                scene.fog.color.setHex(0xeae6de);
                 hemiLight.color.setHex(0xffffff);
-                hemiLight.groundColor.setHex(0xd6d1c7);
-                hemiLight.intensity = 0.92;
+                hemiLight.intensity = 0.95;
                 keyLight.color.setHex(0xfffcf5);
                 keyLight.intensity = 1.45;
             } else if (mode === 'golden') {
-                scene.background = new THREE.Color(0xe6cfb8);
-                scene.fog.color.setHex(0xe6cfb8);
+                scene.background = new THREE.Color(0xe5ccb2);
+                scene.fog.color.setHex(0xe5ccb2);
                 hemiLight.color.setHex(0xffedd5);
-                hemiLight.groundColor.setHex(0x9a7b5c);
-                hemiLight.intensity = 0.85;
+                hemiLight.intensity = 0.88;
                 keyLight.color.setHex(0xfb923c);
                 keyLight.intensity = 1.75;
             } else {
-                scene.background = new THREE.Color(0x161920);
-                scene.fog.color.setHex(0x161920);
+                scene.background = new THREE.Color(0x14171c);
+                scene.fog.color.setHex(0x14171c);
                 hemiLight.color.setHex(0x94a3b8);
-                hemiLight.groundColor.setHex(0x0f1115);
-                hemiLight.intensity = 0.65;
+                hemiLight.intensity = 0.68;
                 keyLight.color.setHex(0xf8fafc);
-                keyLight.intensity = 1.6;
+                keyLight.intensity = 1.65;
             }
         }
 
         function buildAtelierStudio() {
             studioGroup = new THREE.Group();
 
-            // Lantai Architectural Polished Limestone / Concrete
             const floor = new THREE.Mesh(
                 new THREE.CircleGeometry(36, 64),
                 new THREE.MeshStandardMaterial({ color: 0xe2ddd4, metalness: 0.12, roughness: 0.35 })
@@ -1247,10 +1389,9 @@
             floor.receiveShadow = true;
             studioGroup.add(floor);
 
-            // Turntable Concours Platform dengan Lis Champagne Gold & Carbon
             const turntable = new THREE.Mesh(
                 new THREE.CylinderGeometry(2.9, 2.95, 0.035, 64),
-                new THREE.MeshStandardMaterial({ color: 0x22252c, metalness: 0.45, roughness: 0.28 })
+                new THREE.MeshStandardMaterial({ color: 0x1e2229, metalness: 0.45, roughness: 0.28 })
             );
             turntable.position.y = 0.017;
             turntable.receiveShadow = true;
@@ -1258,13 +1399,12 @@
 
             const brassRing = new THREE.Mesh(
                 new THREE.RingGeometry(2.91, 2.98, 64),
-                new THREE.MeshStandardMaterial({ color: 0xb08d57, metalness: 0.85, roughness: 0.22, side: THREE.DoubleSide })
+                new THREE.MeshStandardMaterial({ color: 0xb8860b, metalness: 0.85, roughness: 0.22, side: THREE.DoubleSide })
             );
             brassRing.rotation.x = -Math.PI / 2;
             brassRing.position.y = 0.005;
             studioGroup.add(brassRing);
 
-            // Softbox Plafon Studio Fotografi Otomotif
             const softbox = new THREE.Mesh(
                 new THREE.PlaneGeometry(5.5, 3.2),
                 new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide })
@@ -1272,17 +1412,6 @@
             softbox.rotation.x = Math.PI / 2;
             softbox.position.y = 5.4;
             studioGroup.add(softbox);
-
-            // Pilar Arsitektur Minimalis di Sekeliling Bay 67
-            const colGeo = new THREE.BoxGeometry(0.5, 6.2, 0.5);
-            const colMat = new THREE.MeshStandardMaterial({ color: 0xd5cfc4, roughness: 0.5 });
-            for (let i = 0; i < 8; i++) {
-                const a = (i / 8) * Math.PI * 2;
-                const col = new THREE.Mesh(colGeo, colMat);
-                col.position.set(Math.cos(a) * 13.5, 3.1, Math.sin(a) * 13.5);
-                col.lookAt(0, 3.1, 0);
-                studioGroup.add(col);
-            }
 
             scene.add(studioGroup);
         }
@@ -1311,65 +1440,254 @@
             scene.add(dynoGroup);
         }
 
-        function buildCoastalTrack() {
-            trackGroup = new THREE.Group();
-            trackGroup.visible = false;
+        // ============================================================================
+        // 3B. INFINITE CHUNK-STREAMING PROCEDURAL OPEN WORLD (MINECRAFT + NFS STYLE)
+        // ============================================================================
+        function initOpenWorldSystem() {
+            openWorldGroup = new THREE.Group();
+            openWorldGroup.visible = false;
+            scene.add(openWorldGroup);
 
-            const road = new THREE.Mesh(
-                new THREE.PlaneGeometry(28, 1200),
-                new THREE.MeshStandardMaterial({ map: createCircuitAsphaltTexture(), roughness: 0.78, metalness: 0.06 })
+            const roadTex = createHighwayAsphaltTexture();
+            sharedRoadMat = new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.78, metalness: 0.08 });
+            sharedTerrainMat = new THREE.MeshStandardMaterial({ color: 0xc9c2b2, roughness: 0.92 });
+            sharedBuildingMat1 = new THREE.MeshStandardMaterial({ color: 0xf4f1ea, roughness: 0.4, metalness: 0.15 });
+            sharedBuildingMat2 = new THREE.MeshStandardMaterial({ color: 0x2c323d, roughness: 0.35, metalness: 0.4 });
+            sharedGlassMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.15, metalness: 0.85 });
+            sharedTreeTrunkMat = new THREE.MeshStandardMaterial({ color: 0x5c4033, roughness: 0.9 });
+            sharedTreeLeafMat = new THREE.MeshStandardMaterial({ color: 0x3f6212, roughness: 0.8 });
+            sharedGateMat = new THREE.MeshBasicMaterial({ color: 0xb8860b, transparent: true, opacity: 0.88 });
+        }
+
+        // Deterministic Pseudo-Random Generator per Chunk (cx, cz)
+        function chunkHash(cx, cz, salt = 0) {
+            const n = Math.sin(cx * 127.1 + cz * 311.7 + salt * 74.7) * 43758.5453123;
+            return n - Math.floor(n);
+        }
+
+        function getChunkBiome(cx, cz) {
+            if (cx === 0 && cz === 0) return 'HUB';
+            const h = chunkHash(cx, cz, 1);
+            if (h < 0.42) return 'CITY';
+            if (h < 0.75) return 'SUBURB';
+            return 'HILLS';
+        }
+
+        function generateChunk(cx, cz) {
+            const key = `${cx},${cz}`;
+            if (activeChunks.has(key)) return;
+
+            const chunkGroup = new THREE.Group();
+            const worldX = cx * CHUNK_SIZE;
+            const worldZ = cz * CHUNK_SIZE;
+            chunkGroup.position.set(worldX, 0, worldZ);
+
+            const biome = getChunkBiome(cx, cz);
+
+            // 1. Base Ground Plane (120m x 120m)
+            const ground = new THREE.Mesh(new THREE.PlaneGeometry(CHUNK_SIZE, CHUNK_SIZE), sharedTerrainMat);
+            ground.rotation.x = -Math.PI / 2;
+            ground.receiveShadow = true;
+            chunkGroup.add(ground);
+
+            // 2. Interconnected Highway Network (Setiap chunk punya persimpangan jalan raya utama)
+            const roadWidth = 18;
+            const nsRoad = new THREE.Mesh(new THREE.PlaneGeometry(roadWidth, CHUNK_SIZE), sharedRoadMat);
+            nsRoad.rotation.x = -Math.PI / 2;
+            nsRoad.position.y = 0.015;
+            nsRoad.receiveShadow = true;
+            chunkGroup.add(nsRoad);
+
+            const ewRoad = new THREE.Mesh(new THREE.PlaneGeometry(roadWidth, CHUNK_SIZE), sharedRoadMat);
+            ewRoad.rotation.x = -Math.PI / 2;
+            ewRoad.rotation.z = Math.PI / 2;
+            ewRoad.position.y = 0.018;
+            ewRoad.receiveShadow = true;
+            chunkGroup.add(ewRoad);
+
+            // Zona Persimpangan Aspal Bersih di Tengah Chunk
+            const plaza = new THREE.Mesh(
+                new THREE.PlaneGeometry(roadWidth + 0.5, roadWidth + 0.5),
+                new THREE.MeshStandardMaterial({ color: 0x252932, roughness: 0.78 })
             );
-            road.rotation.x = -Math.PI / 2;
-            road.receiveShadow = true;
-            trackGroup.add(road);
+            plaza.rotation.x = -Math.PI / 2;
+            plaza.position.y = 0.022;
+            chunkGroup.add(plaza);
 
-            // Bahu Rumput & Pesisir
-            const terrain = new THREE.Mesh(
-                new THREE.PlaneGeometry(700, 1200),
-                new THREE.MeshStandardMaterial({ color: 0xc2b9a7, roughness: 0.92 })
-            );
-            terrain.rotation.x = -Math.PI / 2;
-            terrain.position.y = -0.02;
-            trackGroup.add(terrain);
+            // 3. Isi 4 Kuadran Sudut Chunk Sesuai Biome (City Skyscrapers, Trees, Hills)
+            const quadrants = [
+                { qx: -36, qz: -36 }, { qx: 36, qz: -36 },
+                { qx: -36, qz: 36 },  { qx: 36, qz: 36 }
+            ];
 
-            // Kerbs Merah-Putih Sirkuit
-            const kerbGeo = new THREE.BoxGeometry(0.9, 0.08, 4);
-            const redKerb = new THREE.MeshStandardMaterial({ color: 0xc82333, roughness: 0.5 });
-            const whiteKerb = new THREE.MeshStandardMaterial({ color: 0xf6f4f0, roughness: 0.5 });
-            const guardGeo = new THREE.BoxGeometry(0.5, 0.75, 4);
-            const guardMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.7, roughness: 0.35 });
+            quadrants.forEach((q, idx) => {
+                const r1 = chunkHash(cx, cz, idx * 10 + 2);
+                const r2 = chunkHash(cx, cz, idx * 10 + 3);
 
-            for (let z = -550; z <= 550; z += 4) {
-                const mat = Math.abs(z / 4) % 2 === 0 ? redKerb : whiteKerb;
-                [-14.3, 14.3].forEach(kx => {
-                    const k = new THREE.Mesh(kerbGeo, mat);
-                    k.position.set(kx, 0.04, z);
-                    trackGroup.add(k);
+                if (biome === 'CITY' || (biome === 'HUB' && idx % 2 === 0)) {
+                    const bw = 20 + r1 * 14;
+                    const bd = 20 + r2 * 14;
+                    const bh = 18 + r1 * 48;
+                    const bMat = r2 > 0.5 ? sharedBuildingMat1 : sharedBuildingMat2;
 
-                    const g = new THREE.Mesh(guardGeo, guardMat);
-                    g.position.set(kx + (kx > 0 ? 0.9 : -0.9), 0.38, z);
-                    g.castShadow = true;
-                    trackGroup.add(g);
+                    const bldg = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bd), bMat);
+                    bldg.position.set(q.qx, bh / 2, q.qz);
+                    bldg.castShadow = true;
+                    bldg.receiveShadow = true;
+                    chunkGroup.add(bldg);
+
+                    // Pita Kaca Arsitektural
+                    const glassBand = new THREE.Mesh(new THREE.BoxGeometry(bw + 0.3, bh * 0.65, bd + 0.3), sharedGlassMat);
+                    glassBand.position.set(q.qx, bh * 0.52, q.qz);
+                    chunkGroup.add(glassBand);
+                } else if (biome === 'HILLS') {
+                    const hillRadius = 22 + r1 * 12;
+                    const hillHeight = 8 + r2 * 18;
+                    const hill = new THREE.Mesh(
+                        new THREE.ConeGeometry(hillRadius, hillHeight, 7),
+                        new THREE.MeshStandardMaterial({ color: 0xa39e8e, roughness: 0.95 })
+                    );
+                    hill.position.set(q.qx, hillHeight / 2, q.qz);
+                    chunkGroup.add(hill);
+                }
+
+                // Pohon di Sekitar Bahu Jalan
+                for (let t = 0; t < 3; t++) {
+                    const tx = q.qx + (chunkHash(cx, cz, idx * 20 + t) - 0.5) * 32;
+                    const tz = q.qz + (chunkHash(cx, cz, idx * 30 + t) - 0.5) * 32;
+                    if (Math.abs(tx) > 13 && Math.abs(tz) > 13) {
+                        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.35, 2.8, 6), sharedTreeTrunkMat);
+                        trunk.position.set(tx, 1.4, tz);
+                        const crown = new THREE.Mesh(new THREE.ConeGeometry(2.1, 5.2, 7), sharedTreeLeafMat);
+                        crown.position.set(tx, 4.6, tz);
+                        chunkGroup.add(trunk, crown);
+                    }
+                }
+            });
+
+            // 4. Speed-Trap & Nitro Recharge Gate (Muncul di chunk tertentu)
+            if ((cx !== 0 || cz !== 0) && chunkHash(cx, cz, 99) > 0.58) {
+                const gateGroup = new THREE.Group();
+                gateGroup.position.set(0, 0, 28);
+
+                const pLeft = new THREE.Mesh(new THREE.BoxGeometry(0.45, 5.2, 0.45), sharedGateMat);
+                pLeft.position.set(-8.5, 2.6, 0);
+                const pRight = new THREE.Mesh(new THREE.BoxGeometry(0.45, 5.2, 0.45), sharedGateMat);
+                pRight.position.set(8.5, 2.6, 0);
+                const topBar = new THREE.Mesh(new THREE.BoxGeometry(17.5, 0.55, 0.5), sharedGateMat);
+                topBar.position.set(0, 5.1, 0);
+
+                gateGroup.add(pLeft, pRight, topBar);
+                chunkGroup.add(gateGroup);
+
+                speedTrapGates.push({
+                    key,
+                    x: worldX,
+                    z: worldZ + 28,
+                    cooldown: 0
                 });
             }
 
-            // Papan Penanda Jarak (100m, 200m, 300m) & Gantry Speed Trap
-            const gantryMat = new THREE.MeshStandardMaterial({ color: 0x16181d, metalness: 0.6, roughness: 0.3 });
-            [120, 320].forEach(gz => {
-                const leftPost = new THREE.Mesh(new THREE.BoxGeometry(0.4, 5.5, 0.4), gantryMat);
-                leftPost.position.set(-15, 2.75, gz);
-                const rightPost = new THREE.Mesh(new THREE.BoxGeometry(0.4, 5.5, 0.4), gantryMat);
-                rightPost.position.set(15, 2.75, gz);
-                const crossBeam = new THREE.Mesh(new THREE.BoxGeometry(30.6, 0.75, 0.5), gantryMat);
-                crossBeam.position.set(0, 5.4, gz);
-                trackGroup.add(leftPost, rightPost, crossBeam);
+            openWorldGroup.add(chunkGroup);
+            activeChunks.set(key, { group: chunkGroup, biome });
+        }
+
+        function updateOpenWorldChunks(playerX, playerZ) {
+            const centerCx = Math.round(playerX / CHUNK_SIZE);
+            const centerCz = Math.round(playerZ / CHUNK_SIZE);
+
+            const neededKeys = new Set();
+            for (let dx = -RENDER_RADIUS; dx <= RENDER_RADIUS; dx++) {
+                for (let dz = -RENDER_RADIUS; dz <= RENDER_RADIUS; dz++) {
+                    const cx = centerCx + dx;
+                    const cz = centerCz + dz;
+                    const key = `${cx},${cz}`;
+                    neededKeys.add(key);
+                    if (!activeChunks.has(key)) {
+                        generateChunk(cx, cz);
+                    }
+                }
+            }
+
+            // Hapus chunk yang sudah jauh di belakang untuk menjaga FPS 60 stabil
+            for (const [key, data] of activeChunks.entries()) {
+                if (!neededKeys.has(key)) {
+                    openWorldGroup.remove(data.group);
+                    activeChunks.delete(key);
+                    for (let i = speedTrapGates.length - 1; i >= 0; i--) {
+                        if (speedTrapGates[i].key === key) speedTrapGates.splice(i, 1);
+                    }
+                }
+            }
+
+            const currentData = activeChunks.get(`${centerCx},${centerCz}`);
+            const biomeLabel = currentData ? currentData.biome : 'OPEN';
+            document.getElementById('hud-chunk-coords').innerText = `CHUNK [${centerCx}, ${centerCz}] • ${biomeLabel}`;
+        }
+
+        function drawLiveMinimap() {
+            const canvas = document.getElementById('minimap-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width, h = canvas.height;
+            ctx.clearRect(0, 0, w, h);
+
+            // Background Terrain
+            ctx.fillStyle = '#e7e4dc';
+            ctx.fillRect(0, 0, w, h);
+
+            const scale = 0.42; // 1 meter = 0.42 px on radar
+            const cx = w / 2, cy = h / 2;
+
+            ctx.save();
+            ctx.translate(cx, cy);
+            // Rotate map relative to player heading (North-up or Heading-up: Heading-up is intuitive!)
+            ctx.rotate(driveState.heading);
+
+            // Gambar Jaringan Jalan Raya (Setiap kelipatan CHUNK_SIZE = 120m)
+            const startGridX = Math.floor((driveState.x - 260) / CHUNK_SIZE) * CHUNK_SIZE;
+            const endGridX = Math.ceil((driveState.x + 260) / CHUNK_SIZE) * CHUNK_SIZE;
+            const startGridZ = Math.floor((driveState.z - 260) / CHUNK_SIZE) * CHUNK_SIZE;
+            const endGridZ = Math.ceil((driveState.z + 260) / CHUNK_SIZE) * CHUNK_SIZE;
+
+            ctx.fillStyle = '#333842';
+            for (let gx = startGridX; gx <= endGridX; gx += CHUNK_SIZE) {
+                const screenX = (gx - driveState.x) * scale;
+                ctx.fillRect(screenX - 4, -220, 8, 440);
+            }
+            for (let gz = startGridZ; gz <= endGridZ; gz += CHUNK_SIZE) {
+                const screenY = -(gz - driveState.z) * scale;
+                ctx.fillRect(-220, screenY - 4, 440, 8);
+            }
+
+            // Titik Speed-Trap Gates
+            ctx.fillStyle = '#b8860b';
+            speedTrapGates.forEach(g => {
+                const gx = (g.x - driveState.x) * scale;
+                const gy = -(g.z - driveState.z) * scale;
+                ctx.beginPath();
+                ctx.arc(gx, gy, 3.5, 0, Math.PI * 2);
+                ctx.fill();
             });
 
-            scene.add(trackGroup);
+            ctx.restore();
+
+            // Panah Kendaraan Pemain di Tengah Radar
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.fillStyle = '#d9381e';
+            ctx.beginPath();
+            ctx.moveTo(0, -7);
+            ctx.lineTo(5.5, 6);
+            ctx.lineTo(0, 3);
+            ctx.lineTo(-5.5, 6);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
         }
 
         // ============================================================================
-        // 4. PEMBANGUNAN MODEL MOBIL GT-R67 CONCOURS SUPERCAR
+        // 4. PEMBANGUNAN MODEL MOBIL GT-R67 & MOTOR SANO RR-67
         // ============================================================================
         function createConcoursMaterial(hex, finish, liveryMap = null) {
             const opts = {
@@ -1382,7 +1700,7 @@
             };
             if (finish === 'pearl') {
                 opts.sheen = 0.8;
-                opts.sheenColor = new THREE.Color(0xb08d57);
+                opts.sheenColor = new THREE.Color(0xb8860b);
             }
             return new THREE.MeshPhysicalMaterial(opts);
         }
@@ -1399,7 +1717,7 @@
             const bodyMat = createConcoursMaterial(cfg.paintColor, cfg.paintFinish, liveryTex);
             const plainBodyMat = createConcoursMaterial(cfg.paintColor, cfg.paintFinish, null);
             const carbonMat = new THREE.MeshStandardMaterial({ map: carbonTexture, roughness: 0.24, metalness: 0.38 });
-            const darkMat = new THREE.MeshStandardMaterial({ color: 0x16181d, roughness: 0.48, metalness: 0.45 });
+            const darkMat = new THREE.MeshStandardMaterial({ color: 0x14171c, roughness: 0.48, metalness: 0.45 });
             const glassMat = new THREE.MeshPhysicalMaterial({
                 color: 0x0f1218, metalness: 0.1, roughness: 0.05,
                 transparent: true, opacity: cfg.interior === 'bucket_cage' ? 0.46 : 0.84
@@ -1409,7 +1727,6 @@
             const chassis = new THREE.Group();
             chassis.position.y = 0.36 + rideOffset;
 
-            // 1. Sasis Utama & Side Skirts
             const mainBody = new THREE.Mesh(new THREE.BoxGeometry(1.96, 0.44, 4.38), plainBodyMat);
             mainBody.position.y = 0.22;
             mainBody.castShadow = true;
@@ -1420,13 +1737,9 @@
             sideSkirt.position.set(0, 0.02, 0);
             chassis.add(sideSkirt);
 
-            // 2. Widebody Overfenders
             if (cfg.widebody === 'riveted') {
                 const flareGeo = new THREE.BoxGeometry(0.14, 0.28, 0.92);
-                [
-                    { x: -1.01, z: 1.36 }, { x: 1.01, z: 1.36 },
-                    { x: -1.03, z: -1.36 }, { x: 1.03, z: -1.36 }
-                ].forEach(fp => {
+                [{ x: -1.01, z: 1.36 }, { x: 1.01, z: 1.36 }, { x: -1.03, z: -1.36 }, { x: 1.03, z: -1.36 }].forEach(fp => {
                     const flare = new THREE.Mesh(flareGeo, plainBodyMat);
                     flare.position.set(fp.x, 0.22, fp.z);
                     flare.castShadow = true;
@@ -1434,7 +1747,6 @@
                 });
             }
 
-            // 3. Kabin, Atap Livery & Interior Bucket Seats + Rollcage
             const cabinGeo = new THREE.CylinderGeometry(0.76, 1.05, 2.15, 4);
             cabinGeo.rotateY(Math.PI / 4);
             cabinGeo.scale(1.18, 0.55, 1.45);
@@ -1448,8 +1760,8 @@
             chassis.add(roofPanel);
 
             if (cfg.interior === 'bucket_cage') {
-                const seatMat = new THREE.MeshStandardMaterial({ color: 0xc82333, roughness: 0.6 });
-                const cageMat = new THREE.MeshStandardMaterial({ color: 0xb08d57, metalness: 0.8, roughness: 0.2 });
+                const seatMat = new THREE.MeshStandardMaterial({ color: 0xd9381e, roughness: 0.6 });
+                const cageMat = new THREE.MeshStandardMaterial({ color: 0xb8860b, metalness: 0.8, roughness: 0.2 });
                 [-0.36, 0.36].forEach(sx => {
                     const seat = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.48, 0.14), seatMat);
                     seat.position.set(sx, 0.52, -0.22);
@@ -1463,14 +1775,12 @@
                 });
             }
 
-            // Spion Karbon
             [-1.05, 1.05].forEach(mx => {
                 const mirror = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.09, 0.16), carbonMat);
                 mirror.position.set(mx, 0.58, 0.62);
                 chassis.add(mirror);
             });
 
-            // 4. Kap Mesin (Stock, Carbon Vented, Twin-Turbo Cutout)
             const hoodMat = cfg.hood === 'carbon_vent' ? carbonMat : bodyMat;
             const hood = new THREE.Mesh(new THREE.BoxGeometry(1.76, 0.07, 1.46), hoodMat);
             hood.position.set(0, 0.46, 1.36);
@@ -1486,7 +1796,7 @@
                     chassis.add(vent);
                 });
             } else if (cfg.hood === 'twinturbo_cutout') {
-                const turboMat = new THREE.MeshStandardMaterial({ color: 0xb08d57, metalness: 0.92, roughness: 0.18 });
+                const turboMat = new THREE.MeshStandardMaterial({ color: 0xb8860b, metalness: 0.92, roughness: 0.18 });
                 [-0.36, 0.36].forEach(tx => {
                     const snail = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.14, 16), turboMat);
                     snail.rotation.z = Math.PI / 2;
@@ -1495,7 +1805,6 @@
                 });
             }
 
-            // 5. Front Aero, Canards & Headlight Tint
             const frontBumper = new THREE.Mesh(new THREE.BoxGeometry(1.98, 0.36, 0.46), plainBodyMat);
             frontBumper.position.set(0, 0.2, 2.24);
             frontBumper.castShadow = true;
@@ -1528,7 +1837,6 @@
                 });
             }
 
-            // 6. Rear Wing (Stock, Ducktail, GT Swan-Neck, Drag Wing + Parachute)
             if (cfg.rearWing === 'ducktail') {
                 const duck = new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.15, 0.25), carbonMat);
                 duck.position.set(0, 0.52, -2.14);
@@ -1550,21 +1858,17 @@
                     ep.position.set(ex, 0.84, -2.1);
                     chassis.add(ep);
                 });
-
                 if (cfg.rearWing === 'drag_chute') {
                     const chute = new THREE.Mesh(
                         new THREE.BoxGeometry(0.28, 0.22, 0.24),
-                        new THREE.MeshStandardMaterial({ color: 0xc82333, roughness: 0.6 })
+                        new THREE.MeshStandardMaterial({ color: 0xd9381e, roughness: 0.6 })
                     );
                     chute.position.set(0, 0.28, -2.32);
                     chassis.add(chute);
                 }
             }
 
-            const tailBar = new THREE.Mesh(
-                new THREE.BoxGeometry(1.8, 0.08, 0.08),
-                new THREE.MeshBasicMaterial({ color: 0xdc2626 })
-            );
+            const tailBar = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.08, 0.08), new THREE.MeshBasicMaterial({ color: 0xdc2626 }));
             tailBar.position.set(0, 0.36, -2.2);
             chassis.add(tailBar);
 
@@ -1572,7 +1876,6 @@
             diffuser.position.set(0, 0.09, -2.18);
             chassis.add(diffuser);
 
-            // 7. Exhaust System (Quad Titanium, Center-Exit, Side Pipes)
             const addCarPipe = (x, y, z, rotY, r, isTi) => {
                 const exMat = new THREE.MeshStandardMaterial({
                     color: isTi ? 0x93c5fd : 0xe2e8f0, metalness: 0.94, roughness: 0.14
@@ -1604,7 +1907,6 @@
 
             carRoot.add(chassis);
 
-            // 8. Roda & Stance Camber
             const camberRad = cfg.suspension === 'stance_camber' ? 0.15 : 0;
             [
                 { x: -0.96, z: 1.36, isFront: true, side: -1 },
@@ -1634,7 +1936,7 @@
             const g = new THREE.Group();
             const tireGeo = new THREE.CylinderGeometry(radius, radius, width, 32);
             tireGeo.rotateZ(Math.PI / 2);
-            const tire = new THREE.Mesh(tireGeo, new THREE.MeshStandardMaterial({ color: 0x16181d, roughness: 0.82 }));
+            const tire = new THREE.Mesh(tireGeo, new THREE.MeshStandardMaterial({ color: 0x14171c, roughness: 0.82 }));
             tire.castShadow = true;
             g.add(tire);
 
@@ -1643,7 +1945,6 @@
             barrelGeo.rotateZ(Math.PI / 2);
             g.add(new THREE.Mesh(barrelGeo, rimMat));
 
-            // Rotor & Brembo Caliper
             const rotorGeo = new THREE.CylinderGeometry(radius * 0.56, radius * 0.56, width * 0.4, 24);
             rotorGeo.rotateZ(Math.PI / 2);
             g.add(new THREE.Mesh(rotorGeo, new THREE.MeshStandardMaterial({ color: 0x9ca3af, metalness: 0.9, roughness: 0.28 })));
@@ -1673,9 +1974,6 @@
             return g;
         }
 
-        // ============================================================================
-        // 5. PEMBANGUNAN MODEL MOTOR SANO RR-67 SUPERBIKE
-        // ============================================================================
         function buildBikeModel() {
             if (bikeRoot) scene.remove(bikeRoot);
             bikeRoot = new THREE.Group();
@@ -1688,10 +1986,9 @@
             const carbonMat = new THREE.MeshStandardMaterial({ map: carbonTexture, roughness: 0.24, metalness: 0.38 });
             const frameMat = new THREE.MeshStandardMaterial({ color: 0x1e222a, metalness: 0.78, roughness: 0.3 });
 
-            const forkColors = { ohlins_track: 0xb08d57, showa_red: 0xc82333, drag_extended: 0x18181b };
+            const forkColors = { ohlins_track: 0xb8860b, showa_red: 0xd9381e, drag_extended: 0x18181b };
             const forkMat = new THREE.MeshStandardMaterial({ color: forkColors[cfg.suspension], metalness: 0.9, roughness: 0.16 });
 
-            // 1. Mesin & Carbon Engine Covers
             const engine = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.44, 0.6), frameMat);
             engine.position.set(0, 0.48, 0.02);
             engine.castShadow = true;
@@ -1711,14 +2008,12 @@
                 });
             }
 
-            // Tangki Bahan Bakar
             const tank = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.28, 0.66), plainFairingMat);
             tank.position.set(0, 0.87, 0.15);
             tank.rotation.x = -0.15;
             tank.castShadow = true;
             bikeRoot.add(tank);
 
-            // 2. Fairing Depan & Samping (dengan Livery & Nomor)
             const cowl = new THREE.Mesh(new THREE.BoxGeometry(0.47, 0.36, 0.58), plainFairingMat);
             cowl.position.set(0, 0.78, 0.65);
             cowl.rotation.x = 0.28;
@@ -1736,7 +2031,6 @@
             belly.position.set(0, 0.24, 0.12);
             bikeRoot.add(belly);
 
-            // Lampu Utama
             const hlMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
             [-0.12, 0.12].forEach(hx => {
                 const hl = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.055, 0.08), hlMat);
@@ -1745,8 +2039,7 @@
                 bikeRoot.add(hl);
             });
 
-            // 3. Windscreen & MotoGP Winglets
-            const visorMap = { clear: 0xe2e8f0, dark_smoke: 0x16181d, gold_iridium: 0xd97706 };
+            const visorMap = { clear: 0xe2e8f0, dark_smoke: 0x14171c, gold_iridium: 0xd97706 };
             const visorMat = new THREE.MeshPhysicalMaterial({
                 color: visorMap[cfg.windscreen],
                 metalness: cfg.windscreen === 'clear' ? 0.1 : 0.85,
@@ -1771,8 +2064,7 @@
                 });
             }
 
-            // 4. Tail Section (Stock, Carbon Monoposto, Endurance)
-            const seatMat = new THREE.MeshStandardMaterial({ color: 0x16181d, roughness: 0.85 });
+            const seatMat = new THREE.MeshStandardMaterial({ color: 0x14171c, roughness: 0.85 });
             const seat = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.09, 0.45), seatMat);
             seat.position.set(0, 0.76, -0.32);
             seat.rotation.x = 0.12;
@@ -1795,7 +2087,6 @@
             stopLamp.position.set(0, 0.91, -1.01);
             bikeRoot.add(stopLamp);
 
-            // 5. Swingarm & Roda Belakang
             const isDragSwing = cfg.suspension === 'drag_extended';
             const swingLen = isDragSwing ? 0.96 : 0.68;
             const rearZ = isDragSwing ? -1.04 : -0.78;
@@ -1813,7 +2104,6 @@
             bikeRearWheel.position.set(0, 0.33, rearZ);
             bikeRoot.add(bikeRearWheel);
 
-            // 6. Exhaust (Underbelly, GP Titanium Megaphone, Dual High-Mount)
             const addBikePipe = (x, y, z, len, r1, r2, isTi) => {
                 const mMat = new THREE.MeshStandardMaterial({
                     color: isTi ? 0x93c5fd : 0xd1d5db, metalness: 0.94, roughness: 0.14
@@ -1844,7 +2134,6 @@
                 addBikePipe(0.12, 0.82, -0.95, 0.36, 0.045, 0.055, true);
             }
 
-            // 7. Front Fork & Roda Depan
             bikeFrontForkGroup = new THREE.Group();
             bikeFrontForkGroup.position.set(0, 0.85, 0.55);
 
@@ -1872,7 +2161,7 @@
             const g = new THREE.Group();
             const tireGeo = new THREE.TorusGeometry(radius - width * 0.35, width * 0.48, 16, 36);
             tireGeo.rotateY(Math.PI / 2);
-            const tire = new THREE.Mesh(tireGeo, new THREE.MeshStandardMaterial({ color: 0x16181d, roughness: 0.78 }));
+            const tire = new THREE.Mesh(tireGeo, new THREE.MeshStandardMaterial({ color: 0x14171c, roughness: 0.78 }));
             tire.castShadow = true;
             g.add(tire);
 
@@ -1881,7 +2170,6 @@
             ring.rotation.y = Math.PI / 2;
             g.add(ring);
 
-            // Rim Tape
             if (tapeHex && tapeHex !== 'none') {
                 const tape = new THREE.Mesh(
                     new THREE.TorusGeometry(radius * 0.66, 0.008, 8, 32),
@@ -1891,7 +2179,6 @@
                 g.add(tape);
             }
 
-            // Rotor & Brembo Caliper
             const disc = new THREE.Mesh(
                 new THREE.CylinderGeometry(radius * 0.55, radius * 0.55, 0.02, 24),
                 new THREE.MeshStandardMaterial({ color: 0x9ca3af, metalness: 0.9, roughness: 0.25 })
@@ -1926,10 +2213,10 @@
         }
 
         // ============================================================================
-        // 6. DYNO TEST RUN & GRAPH VISUALIZATION
+        // 5. DYNO TEST & GRAPH VISUALIZATION
         // ============================================================================
         function calculatePeakMetrics() {
-            let hp = 640, tq = 710, speed = 322, grip = 82;
+            let hp = 640, tq = 710, speed = 324, grip = 82;
             if (currentVehicleType === 'car') {
                 const c = vehicleConfigs.car;
                 if (c.exhaust === 'quad_titanium') { hp += 40; tq += 35; speed += 8; }
@@ -1940,7 +2227,7 @@
                 if (c.widebody === 'riveted') { grip += 5; }
             } else {
                 const b = vehicleConfigs.bike;
-                hp = 212; tq = 118; speed = 306; grip = 84;
+                hp = 212; tq = 118; speed = 308; grip = 84;
                 if (b.exhaust === 'gp_titanium') { hp += 16; tq += 9; speed += 12; }
                 if (b.exhaust === 'high_mount') { hp += 12; tq += 7; speed += 9; }
                 if (b.winglets === 'downforce_box') { grip += 11; }
@@ -1953,11 +2240,9 @@
             const canvas = document.getElementById('dyno-chart');
             if (!canvas) return;
             const ctx = canvas.getContext('2d');
-            const w = canvas.width;
-            const h = canvas.height;
+            const w = canvas.width, h = canvas.height;
             ctx.clearRect(0, 0, w, h);
 
-            // Grid Lines
             ctx.strokeStyle = '#e5e7eb';
             ctx.lineWidth = 1;
             for (let i = 1; i <= 4; i++) {
@@ -1966,38 +2251,31 @@
             }
 
             if (progressNorm <= 0.01) return;
-
             const maxX = w * progressNorm;
 
-            // Kurva Horsepower (Rosso)
-            ctx.strokeStyle = '#c82333';
+            ctx.strokeStyle = '#d9381e';
             ctx.lineWidth = 2.5;
             ctx.beginPath();
             for (let x = 0; x <= maxX; x += 4) {
                 const t = x / w;
-                const hpCurve = Math.pow(t, 0.85) * 0.82;
-                const y = h - 14 - hpCurve * (h - 26);
-                if (x === 0) ctx.moveTo(x, y);
-                else ctx.lineTo(x, y);
+                const y = h - 14 - Math.pow(t, 0.85) * 0.82 * (h - 26);
+                if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
             }
             ctx.stroke();
 
-            // Kurva Torque (Champagne Gold)
-            ctx.strokeStyle = '#b08d57';
+            ctx.strokeStyle = '#b8860b';
             ctx.lineWidth = 2.5;
             ctx.beginPath();
             for (let x = 0; x <= maxX; x += 4) {
                 const t = x / w;
-                const tqCurve = Math.sin(t * Math.PI * 0.72) * 0.78;
-                const y = h - 14 - tqCurve * (h - 26);
-                if (x === 0) ctx.moveTo(x, y);
-                else ctx.lineTo(x, y);
+                const y = h - 14 - Math.sin(t * Math.PI * 0.72) * 0.78 * (h - 26);
+                if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
             }
             ctx.stroke();
         }
 
         function toggleDynoMode() {
-            audioSystem.init();
+            audioSystem.initContext();
             audioSystem.playClick(720);
 
             if (appState === 'drive') toggleGameMode();
@@ -2026,23 +2304,23 @@
                 appState = 'garage';
                 isDynoPulling = false;
                 dynoProgress = 0;
-                audioSystem.updateEngineSound(0, false, currentVehicleType, '', false);
+                audioSystem.updateEngineAndTireSound(0, false, currentVehicleType, '', false, 0);
                 dynoGroup.visible = false;
                 dynoPanel.classList.add('hidden');
                 leftPanel.classList.remove('hidden');
-                btnLabel.innerText = 'Dyno Test';
+                btnLabel.innerText = 'Dyno';
                 setGarageCameraPreset('hero');
             }
         }
 
         function startDynoPull() {
             if (isDynoPulling) return;
-            audioSystem.init();
+            audioSystem.initContext();
             isDynoPulling = true;
             dynoProgress = 0;
             const badge = document.getElementById('dyno-status-badge');
             badge.innerText = 'PULLING...';
-            badge.className = 'px-2 py-0.5 rounded bg-[#c82333] text-[10px] font-bold text-white animate-pulse';
+            badge.className = 'px-2 py-0.5 rounded bg-[#d9381e] text-[10px] font-bold text-white animate-pulse';
 
             const m = calculatePeakMetrics();
             document.getElementById('dyno-peak-hp').innerText = `${m.hp} HP`;
@@ -2050,7 +2328,7 @@
         }
 
         // ============================================================================
-        // 7. NAVIGASI LOADING, MENU, GARASI & TEST DRIVE
+        // 6. NAVIGASI LOADING, MENU, GARASI & FREE ROAM OPEN WORLD
         // ============================================================================
         function runLoadingSequence() {
             const bar = document.getElementById('loading-bar');
@@ -2059,10 +2337,10 @@
             const screen = document.getElementById('loading-screen');
 
             const stages = [
-                { pct: 25, msg: 'Mengkalibrasi Material Clearcoat & Serat Karbon...' },
-                { pct: 55, msg: 'Merakit GT-R67 Supercar & Sano RR-67 Superbike...' },
-                { pct: 82, msg: 'Menyiapkan Sano Audio Mixer & Dynamometer...' },
-                { pct: 100, msg: 'Sano Garage 67 Atelier Siap!' }
+                { pct: 28, msg: 'Menyiapkan Real-Time Internet Radio Streamer...' },
+                { pct: 56, msg: 'Mengkalibrasi Akustik Multi-Harmonik & Turbo BOV...' },
+                { pct: 84, msg: 'Membangun Infinite Procedural World Chunks...' },
+                { pct: 100, msg: 'Sano Garage 67 v5.0 Siap!' }
             ];
 
             let current = 0;
@@ -2084,14 +2362,14 @@
                         }, 600);
                     }, 300);
                 }
-            }, 28);
+            }, 26);
         }
 
         function showMainMenu() {
             appState = 'menu';
             studioGroup.visible = true;
             dynoGroup.visible = false;
-            trackGroup.visible = false;
+            openWorldGroup.visible = false;
             controls.enabled = false;
             resetVehiclePosition();
 
@@ -2111,21 +2389,21 @@
             const cardCar = document.getElementById('menu-card-car');
             const cardBike = document.getElementById('menu-card-bike');
             if (type === 'car') {
-                cardCar.className = 'p-3.5 rounded-xl border-2 border-[#c82333] bg-white text-left transition-all shadow-sm';
-                cardBike.className = 'p-3.5 rounded-xl border border-stone-200 bg-stone-50/70 hover:bg-white text-left transition-all';
+                cardCar.className = 'p-4 rounded-xl border-2 border-[#d9381e] bg-white text-left transition-all shadow-sm';
+                cardBike.className = 'p-4 rounded-xl border border-stone-200 bg-stone-50/75 hover:bg-white text-left transition-all';
             } else {
-                cardBike.className = 'p-3.5 rounded-xl border-2 border-[#c82333] bg-white text-left transition-all shadow-sm';
-                cardCar.className = 'p-3.5 rounded-xl border border-stone-200 bg-stone-50/70 hover:bg-white text-left transition-all';
+                cardBike.className = 'p-4 rounded-xl border-2 border-[#d9381e] bg-white text-left transition-all shadow-sm';
+                cardCar.className = 'p-4 rounded-xl border border-stone-200 bg-stone-50/75 hover:bg-white text-left transition-all';
             }
         }
 
         function enterGarageFromMenu() {
-            audioSystem.init();
+            audioSystem.initContext();
             audioSystem.playClick(820);
             appState = 'garage';
             studioGroup.visible = true;
             dynoGroup.visible = false;
-            trackGroup.visible = false;
+            openWorldGroup.visible = false;
             controls.enabled = true;
 
             document.getElementById('main-menu').classList.add('hidden');
@@ -2141,7 +2419,7 @@
         }
 
         function enterDriveFromMenu() {
-            audioSystem.init();
+            audioSystem.initContext();
             audioSystem.playClick(880);
             document.getElementById('main-menu').classList.add('hidden');
             document.getElementById('gameplay-header').classList.remove('hidden');
@@ -2154,7 +2432,7 @@
             audioSystem.playClick(580);
             stopGarageRev();
             isDynoPulling = false;
-            audioSystem.updateEngineSound(0, false, currentVehicleType, '', false);
+            audioSystem.updateEngineAndTireSound(0, false, currentVehicleType, '', false, 0);
             showMainMenu();
         }
 
@@ -2162,13 +2440,13 @@
             const btnCar = document.getElementById('btn-select-car');
             const btnBike = document.getElementById('btn-select-bike');
             if (currentVehicleType === 'car') {
-                btnCar.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-[#16181d] text-white shadow-sm';
-                btnBike.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-stone-600 hover:text-[#16181d]';
+                btnCar.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-[#14171c] text-white shadow-sm';
+                btnBike.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-stone-600 hover:text-[#14171c]';
                 document.getElementById('vehicle-class-badge').innerText = 'GT-R67';
                 document.getElementById('custom-subtitle').innerText = 'GT-R67 Concours Specification';
             } else {
-                btnBike.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-[#16181d] text-white shadow-sm';
-                btnCar.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-stone-600 hover:text-[#16181d]';
+                btnBike.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-[#14171c] text-white shadow-sm';
+                btnCar.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-stone-600 hover:text-[#14171c]';
                 document.getElementById('vehicle-class-badge').innerText = 'RR-67';
                 document.getElementById('custom-subtitle').innerText = 'Sano RR-67 Superbike Spec';
             }
@@ -2212,7 +2490,7 @@
         }
 
         function startGarageRev() {
-            audioSystem.init();
+            audioSystem.initContext();
             isGarageRevving = true;
             const flames = currentVehicleType === 'car' ? carFlameMeshes : bikeFlameMeshes;
             flames.forEach(f => f.visible = true);
@@ -2220,7 +2498,7 @@
 
         function stopGarageRev() {
             if (isGarageRevving && garageRevRpm > 0.45) {
-                audioSystem.playBackfire();
+                audioSystem.playTurboFlutterAndPop();
             }
             isGarageRevving = false;
             carFlameMeshes.forEach(f => f.visible = false);
@@ -2228,7 +2506,7 @@
         }
 
         function toggleGameMode() {
-            audioSystem.init();
+            audioSystem.initContext();
             audioSystem.playClick(760);
             const btn = document.getElementById('btn-toggle-mode');
             const label = document.getElementById('mode-label');
@@ -2240,7 +2518,7 @@
                 isDynoPulling = false;
                 studioGroup.visible = false;
                 dynoGroup.visible = false;
-                trackGroup.visible = true;
+                openWorldGroup.visible = true;
                 controls.enabled = false;
 
                 document.getElementById('garage-left-panel').classList.add('hidden');
@@ -2250,25 +2528,26 @@
 
                 label.innerText = 'GARASI';
                 icon.innerText = '🔧';
-                btn.className = 'btn-tactile bg-[#16181d] hover:bg-stone-800 text-white px-4 py-2 rounded-xl text-xs md:text-sm font-display font-bold shadow-md flex items-center gap-2';
+                btn.className = 'btn-tactile bg-[#14171c] hover:bg-stone-800 text-white px-4 py-2 rounded-xl text-xs md:text-sm font-bold shadow-md flex items-center gap-2';
 
                 resetVehiclePosition();
-                showToast('🏁 Coastal Circuit siap! Injak gas untuk mengukur 0–100 km/h.');
+                updateOpenWorldChunks(0, 0);
+                showToast('🌍 Infinite Open World aktif! Jelajahi kota & jalan raya 360° tanpa batas.');
             } else {
                 appState = 'garage';
-                audioSystem.updateEngineSound(0, false, currentVehicleType, '', false);
+                audioSystem.updateEngineAndTireSound(0, false, currentVehicleType, '', false, 0);
                 studioGroup.visible = true;
-                trackGroup.visible = false;
+                openWorldGroup.visible = false;
                 controls.enabled = true;
 
                 document.getElementById('garage-left-panel').classList.remove('hidden');
                 document.getElementById('garage-custom-panel').classList.remove('hidden');
                 document.getElementById('drive-hud').classList.add('hidden');
-                document.getElementById('dyno-btn-label').innerText = 'Dyno Test';
+                document.getElementById('dyno-btn-label').innerText = 'Dyno';
 
-                label.innerText = 'TEST DRIVE';
-                icon.innerText = '🏁';
-                btn.className = 'btn-tactile bg-[#c82333] hover:bg-[#b01d2b] text-white px-4 py-2 rounded-xl text-xs md:text-sm font-display font-bold shadow-md flex items-center gap-2';
+                label.innerText = 'FREE ROAM';
+                icon.innerText = '🌍';
+                btn.className = 'btn-tactile bg-[#d9381e] hover:bg-[#bf2e17] text-white px-4 py-2 rounded-xl text-xs md:text-sm font-bold shadow-md flex items-center gap-2';
 
                 resetVehiclePosition();
                 setGarageCameraPreset('hero');
@@ -2276,7 +2555,7 @@
         }
 
         function resetVehiclePosition() {
-            driveState.x = 0; driveState.z = 0; driveState.heading = 0;
+            driveState.x = 0; driveState.y = 0; driveState.z = 0; driveState.heading = 0;
             driveState.speed = 0; driveState.steerAngle = 0; driveState.leanAngle = 0;
             driveState.accelStartTime = null; driveState.zeroToHundredTime = null; driveState.topSpeedKmh = 0;
             document.getElementById('hud-zero-hundred').innerText = '--.- s';
@@ -2292,12 +2571,12 @@
         function cycleDriveCamera() {
             audioSystem.playClick(650);
             driveCamMode = (driveCamMode + 1) % 3;
-            const labels = ['Chase', 'Wide', 'Cockpit'];
+            const labels = ['Chase', 'Far', 'Cockpit'];
             document.getElementById('cam-mode-label').innerText = labels[driveCamMode];
         }
 
         // ============================================================================
-        // 8. RENDER UI CONFIGURATOR, LIVERY STUDIO & SAVE/LOAD PRESETS
+        // 7. CONFIGURATOR UI, LIVERY STUDIO & STORAGE
         // ============================================================================
         function renderCustomUI() {
             const tabsEl = document.getElementById('part-tabs');
@@ -2307,16 +2586,16 @@
 
             tabsEl.innerHTML = tabs.map(t => {
                 const active = cfg.activeTab === t.id;
-                return `<button onclick="selectCustomTab('${t.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition ${active ? 'bg-[#16181d] text-white shadow-sm' : 'bg-white text-stone-600 hover:text-[#16181d] border border-stone-200'}">${t.label}</button>`;
+                return `<button onclick="selectCustomTab('${t.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition ${active ? 'bg-[#14171c] text-white shadow-sm' : 'bg-white text-stone-600 hover:text-[#14171c] border border-stone-200'}">${t.label}</button>`;
             }).join('');
 
             let html = '';
             if (currentVehicleType === 'car') {
                 if (cfg.activeTab === 'paint') {
-                    html += renderColorSwatches('Concours Paint Palette', CONCOURS_COLORS, cfg.paintColor, 'setCarProp', 'paintColor');
+                    html += renderColorSwatches('Palet Cat Pabrikan', CONCOURS_COLORS, cfg.paintColor, 'setCarProp', 'paintColor');
                     html += renderChoiceList('Clearcoat Finish', [
                         { id: 'metallic', label: '✨ Metallic Clearcoat' },
-                        { id: 'pearl', label: '🥂 Champagne Pearl Sheen' },
+                        { id: 'pearl', label: '🥂 Brass Pearl Sheen' },
                         { id: 'glossy', label: '💎 Solid Concours Gloss' },
                         { id: 'matte', label: '🌑 Satin Matte Finish' }
                     ], cfg.paintFinish, 'setCarProp', 'paintFinish');
@@ -2368,7 +2647,7 @@
                     ], cfg.exhaust, 'setCarProp', 'exhaust');
                     html += renderChoiceList('Konfigurasi Interior', [
                         { id: 'leather', label: 'Grand Touring Leather Cabin' },
-                        { id: 'bucket_cage', label: 'Rosso Bucket Seats + Gold Rollcage' }
+                        { id: 'bucket_cage', label: 'Vermilion Bucket Seats + Rollcage' }
                     ], cfg.interior, 'setCarProp', 'interior');
                 } else if (cfg.activeTab === 'livery') {
                     html += renderChoiceList('Pola Garis Livery', [
@@ -2379,12 +2658,11 @@
                     html += renderNumberSelector(cfg.racingNumber, 'setCarProp');
                 }
             } else {
-                // MOTOR SANO RR-67
                 if (cfg.activeTab === 'fairing') {
                     html += renderColorSwatches('Warna Fairing & Tangki', CONCOURS_COLORS, cfg.fairingColor, 'setBikeProp', 'fairingColor');
                     html += renderChoiceList('Finishing Fairing', [
                         { id: 'metallic', label: '✨ Metallic Factory' },
-                        { id: 'pearl', label: '🥂 Champagne Pearl' },
+                        { id: 'pearl', label: '🥂 Brass Pearl' },
                         { id: 'glossy', label: '💎 Solid Gloss' },
                         { id: 'matte', label: '🌑 Stealth Matte' }
                     ], cfg.fairingFinish, 'setBikeProp', 'fairingFinish');
@@ -2413,9 +2691,9 @@
                     html += renderColorSwatches('Warna Velg', RIM_FINISHES, cfg.rimColor, 'setBikeProp', 'rimColor');
                     html += renderChoiceList('Lis Velg (Rim Tape)', [
                         { id: 'none', label: 'Tanpa Lis Velg' },
-                        { id: '#c82333', label: '🔴 Racing Rosso Tape' },
-                        { id: '#b08d57', label: '🥂 Champagne Gold Tape' },
-                        { id: '#ffffff', label: '⚪ Alabaster White Tape' }
+                        { id: '#d9381e', label: '🔴 Vermilion Red Tape' },
+                        { id: '#b8860b', label: '🥂 Motorsport Brass Tape' },
+                        { id: '#ffffff', label: '⚪ Limestone White Tape' }
                     ], cfg.rimTapeColor, 'setBikeProp', 'rimTapeColor');
                     html += renderColorSwatches('Kaliper Rem Brembo', CALIPER_FINISHES, cfg.caliperColor, 'setBikeProp', 'caliperColor');
                     html += renderChoiceList('Suspensi & Swingarm', [
@@ -2454,7 +2732,7 @@
                     <div class="grid grid-cols-4 gap-1.5">
                         ${nums.map(n => {
                             const sel = n === activeNum;
-                            return `<button onclick="${fn}('racingNumber', '${n}')" class="py-2 rounded-xl font-display text-xs font-bold ${sel ? 'option-card-active' : 'option-card text-[#16181d]'}">${n === 'NONE' ? 'Off' : '#' + n}</button>`;
+                            return `<button onclick="${fn}('racingNumber', '${n}')" class="py-2 rounded-xl font-mono-tech text-xs font-bold ${sel ? 'bento-card-active' : 'bento-card text-[#14171c]'}">${n === 'NONE' ? 'Off' : '#' + n}</button>`;
                         }).join('')}
                     </div>
                 </div>
@@ -2468,7 +2746,7 @@
                     <div class="grid grid-cols-6 gap-2">
                         ${list.map(c => {
                             const sel = c.hex.toLowerCase() === activeHex.toLowerCase();
-                            return `<button onclick="${fn}('${prop}', '${c.hex}')" title="${c.name}" class="h-8 rounded-lg border-2 transition ${sel ? 'border-[#c82333] scale-110 shadow-md' : 'border-stone-300 hover:border-stone-500'}" style="background-color:${c.hex}"></button>`;
+                            return `<button onclick="${fn}('${prop}', '${c.hex}')" title="${c.name}" class="h-8 rounded-lg border-2 transition ${sel ? 'border-[#d9381e] scale-110 shadow-md' : 'border-stone-300 hover:border-stone-500'}" style="background-color:${c.hex}"></button>`;
                         }).join('')}
                     </div>
                 </div>
@@ -2482,9 +2760,9 @@
                     <div class="space-y-1.5">
                         ${items.map(it => {
                             const sel = it.id === activeVal;
-                            return `<button onclick="${fn}('${prop}', '${it.id}')" class="w-full px-3 py-2.5 rounded-xl text-left text-xs font-bold flex items-center justify-between ${sel ? 'option-card-active' : 'option-card text-[#16181d]'}">
+                            return `<button onclick="${fn}('${prop}', '${it.id}')" class="w-full px-3 py-2.5 rounded-xl text-left text-xs font-bold flex items-center justify-between ${sel ? 'bento-card-active' : 'bento-card text-[#14171c]'}">
                                 <span>${it.label}</span>
-                                ${sel ? '<span class="text-[#c82333] font-bold">✓</span>' : ''}
+                                ${sel ? '<span class="text-[#d9381e] font-bold">✓</span>' : ''}
                             </button>`;
                         }).join('')}
                     </div>
@@ -2519,8 +2797,7 @@
             const activeTab = vehicleConfigs[currentVehicleType].activeTab;
             vehicleConfigs[currentVehicleType] = JSON.parse(JSON.stringify(DEFAULT_CONFIGS[currentVehicleType]));
             vehicleConfigs[currentVehicleType].activeTab = activeTab;
-            if (currentVehicleType === 'car') buildCarModel();
-            else buildBikeModel();
+            if (currentVehicleType === 'car') buildCarModel(); else buildBikeModel();
             renderCustomUI();
             updatePerformanceStats();
             showToast('↺ Spesifikasi dikembalikan ke standar Sano 67');
@@ -2529,19 +2806,19 @@
         function savePresetToStorage() {
             audioSystem.playClick(820);
             try {
-                localStorage.setItem('sano_garage_67_v4_builds', JSON.stringify(vehicleConfigs));
+                localStorage.setItem('sano_garage_67_v5_builds', JSON.stringify(vehicleConfigs));
                 showToast('💾 Build Mobil & Motor berhasil disimpan!');
             } catch (e) {
-                showToast('⚠️ Gagal menyimpan ke penyimpanan browser');
+                showToast('⚠️ Gagal menyimpan ke browser');
             }
         }
 
         function loadPresetFromStorage() {
             audioSystem.playWrenchInstall();
             try {
-                const raw = localStorage.getItem('sano_garage_67_v4_builds');
+                const raw = localStorage.getItem('sano_garage_67_v5_builds');
                 if (!raw) {
-                    showToast('ℹ️ Belum ada build tersimpan. Klik Save terlebih dahulu.');
+                    showToast('ℹ️ Belum ada build tersimpan.');
                     return;
                 }
                 const saved = JSON.parse(raw);
@@ -2570,32 +2847,31 @@
         }
 
         // ============================================================================
-        // 9. FISIKA TEST DRIVE, 0-100 KM/H TIMER & INPUT
+        // 8. FISIKA OPEN WORLD 360°, DRIFT HANDBRAKE & CHUNK STREAMING
         // ============================================================================
-        function updateDrivingPhysics(dt) {
+        function updateOpenWorldPhysics(dt) {
             const activeMesh = currentVehicleType === 'car' ? carRoot : bikeRoot;
             if (!activeMesh) return;
 
-            const maxSpeed = currentVehicleType === 'car' ? 62 : 66;
-            const accelRate = currentVehicleType === 'car' ? 26 : 32;
-            const brakeRate = 42;
+            const maxSpeed = currentVehicleType === 'car' ? 64 : 68;
+            const accelRate = currentVehicleType === 'car' ? 27 : 33;
+            const brakeRate = 45;
 
-            if (driveState.prevGas && !keys.w && driveState.speed > 28) {
-                audioSystem.playBackfire();
+            if (driveState.prevGas && !keys.w && driveState.speed > 26) {
+                audioSystem.playTurboFlutterAndPop();
             }
             driveState.prevGas = keys.w;
 
-            // Nitro boost
-            if (keys.space && driveState.nitro > 1 && driveState.speed > 2) {
+            // Nitro Boost (Shift atau Tombol NOS)
+            if (keys.shift && driveState.nitro > 1 && driveState.speed > 2) {
                 driveState.isNitroActive = true;
-                driveState.nitro = Math.max(0, driveState.nitro - 32 * dt);
+                driveState.nitro = Math.max(0, driveState.nitro - 30 * dt);
             } else {
                 driveState.isNitroActive = false;
-                driveState.nitro = Math.min(100, driveState.nitro + 14 * dt);
+                driveState.nitro = Math.min(100, driveState.nitro + 12 * dt);
             }
 
-            // FOV Warp saat Nitro aktif
-            const targetFov = driveState.isNitroActive ? 54 : 42;
+            const targetFov = driveState.isNitroActive ? 55 : 44;
             camera.fov += (targetFov - camera.fov) * 6 * dt;
             camera.updateProjectionMatrix();
 
@@ -2610,26 +2886,46 @@
 
             if (keys.w) driveState.speed += effAccel * dt;
             else if (keys.s) driveState.speed -= brakeRate * dt;
-            else driveState.speed *= (1 - 1.05 * dt);
+            else driveState.speed *= (1 - 0.95 * dt);
 
-            driveState.speed = Math.max(-15, Math.min(effMax, driveState.speed));
+            if (keys.space && Math.abs(driveState.speed) > 4) {
+                driveState.speed *= (1 - 1.6 * dt);
+            }
+
+            driveState.speed = Math.max(-16, Math.min(effMax, driveState.speed));
 
             const targetSteer = (keys.a ? 1 : 0) - (keys.d ? 1 : 0);
-            driveState.steerAngle += (targetSteer * 0.54 - driveState.steerAngle) * 10 * dt;
+            const steerMultiplier = keys.space ? 1.42 : 1.0;
+            driveState.steerAngle += (targetSteer * 0.54 * steerMultiplier - driveState.steerAngle) * 10 * dt;
 
             if (Math.abs(driveState.speed) > 0.3) {
-                const turnFactor = Math.min(1, Math.abs(driveState.speed) / 14);
+                const turnFactor = Math.min(1, Math.abs(driveState.speed) / 13);
                 const dir = driveState.speed >= 0 ? 1 : -1;
-                driveState.heading += driveState.steerAngle * 2.1 * turnFactor * dir * dt;
+                driveState.heading += driveState.steerAngle * 2.15 * turnFactor * dir * dt;
             }
 
             driveState.x += Math.sin(driveState.heading) * driveState.speed * dt;
             driveState.z += Math.cos(driveState.heading) * driveState.speed * dt;
 
-            if (driveState.x < -12.5) { driveState.x = -12.5; driveState.speed *= 0.85; }
-            if (driveState.x > 12.5) { driveState.x = 12.5; driveState.speed *= 0.85; }
-            if (driveState.z > 540) driveState.z = -540;
-            if (driveState.z < -540) driveState.z = 540;
+            // Update Infinite Chunks di sekitar posisi pemain
+            updateOpenWorldChunks(driveState.x, driveState.z);
+
+            // Cek Speed-Trap Gates untuk isi ulang Nitro
+            speedTrapGates.forEach(g => {
+                if (g.cooldown > 0) g.cooldown -= dt;
+                const dist = Math.hypot(driveState.x - g.x, driveState.z - g.z);
+                if (dist < 9.5 && g.cooldown <= 0 && Math.abs(driveState.speed) > 10) {
+                    g.cooldown = 8;
+                    driveState.nitro = 100;
+                    audioSystem.playClick(920);
+                    showToast('⚡ SPEED TRAP GATE! Nitro terisi penuh 100%!');
+                }
+            });
+
+            // Geser Directional Light mengikuti pemain agar bayangan selalu tajam di mana pun
+            keyLight.position.set(driveState.x + 12, 22, driveState.z + 14);
+            keyLight.target.position.set(driveState.x, 0, driveState.z);
+            keyLight.target.updateMatrixWorld();
 
             activeMesh.position.set(driveState.x, 0, driveState.z);
             activeMesh.rotation.y = driveState.heading;
@@ -2637,18 +2933,18 @@
             const spin = driveState.speed * dt * 2.8;
             if (currentVehicleType === 'car') {
                 carWheels.forEach(w => w.rotation.x += spin);
-                carFrontPivots.forEach(p => p.rotation.y = driveState.steerAngle * 0.65);
-                activeMesh.rotation.z = -driveState.steerAngle * (driveState.speed / maxSpeed) * 0.055;
+                carFrontPivots.forEach(p => p.rotation.y = driveState.steerAngle * 0.6);
+                activeMesh.rotation.z = -driveState.steerAngle * (driveState.speed / maxSpeed) * 0.06;
             } else {
                 if (bikeFrontWheel) bikeFrontWheel.rotation.x += spin;
                 if (bikeRearWheel) bikeRearWheel.rotation.x += spin;
                 if (bikeFrontForkGroup) bikeFrontForkGroup.rotation.y = driveState.steerAngle * 0.45;
-                const targetLean = -driveState.steerAngle * Math.min(1, Math.abs(driveState.speed) / 24) * 0.54;
+                const targetLean = -driveState.steerAngle * Math.min(1, Math.abs(driveState.speed) / 22) * 0.56;
                 driveState.leanAngle += (targetLean - driveState.leanAngle) * 9 * dt;
                 activeMesh.rotation.z = driveState.leanAngle;
             }
 
-            // Kamera Test Drive
+            // Kamera Open World
             const sinH = Math.sin(driveState.heading);
             const cosH = Math.cos(driveState.heading);
             if (driveCamMode === 0) {
@@ -2657,7 +2953,7 @@
                 camera.position.lerp(new THREE.Vector3(driveState.x - sinH * dist, h, driveState.z - cosH * dist), 10 * dt);
                 camera.lookAt(driveState.x + sinH * 4, 0.9, driveState.z + cosH * 4);
             } else if (driveCamMode === 1) {
-                camera.position.lerp(new THREE.Vector3(driveState.x - sinH * 8.5, 3.2, driveState.z - cosH * 8.5), 8 * dt);
+                camera.position.lerp(new THREE.Vector3(driveState.x - sinH * 9.2, 3.6, driveState.z - cosH * 9.2), 8 * dt);
                 camera.lookAt(driveState.x + sinH * 5, 0.8, driveState.z + cosH * 5);
             } else {
                 const eyeY = currentVehicleType === 'car' ? 1.15 : 1.25;
@@ -2666,7 +2962,7 @@
                 camera.lookAt(driveState.x + sinH * 15, eyeY - 0.15, driveState.z + cosH * 15);
             }
 
-            // Telemetri 0-100 km/h & Top Speed
+            // Telemetri & Drift Detection
             const kmh = Math.round(Math.abs(driveState.speed) * 5.3);
             document.getElementById('hud-speed').innerText = kmh;
 
@@ -2698,20 +2994,33 @@
             else if (kmh > 290) gear = '6';
             document.getElementById('hud-gear').innerText = gear;
 
+            const isDrifting = (keys.space || Math.abs(driveState.steerAngle) > 0.42) && kmh > 65;
+            const driftBadge = document.getElementById('hud-drift-badge');
+            if (isDrifting) {
+                driftBadge.innerText = '🔥 DRIFTING';
+                driftBadge.className = 'text-[#d9381e] font-extrabold';
+            } else {
+                driftBadge.innerText = 'RPM / GRIP';
+                driftBadge.className = 'text-stone-500';
+            }
+
             const rpmNorm = driveState.speed === 0 ? 0.08 : Math.min(1, 0.22 + ((kmh % 65) / 65) * 0.78);
             document.getElementById('hud-rpm-bar').style.width = `${Math.max(10, rpmNorm * 100)}%`;
 
             const nitroEl = document.getElementById('hud-nitro-status');
             if (driveState.isNitroActive) {
                 nitroEl.innerText = `NOS ACTIVE (${Math.round(driveState.nitro)}%)`;
-                nitroEl.className = 'text-[#c82333] font-bold';
+                nitroEl.className = 'text-[#d9381e] font-bold';
             } else {
                 nitroEl.innerText = `NITRO ${Math.round(driveState.nitro)}%`;
-                nitroEl.className = 'text-[#b08d57]';
+                nitroEl.className = 'text-[#b8860b]';
             }
 
             const exType = vehicleConfigs[currentVehicleType].exhaust;
-            audioSystem.updateEngineSound(rpmNorm, true, currentVehicleType, exType, driveState.isNitroActive);
+            const driftIntensity = isDrifting ? 0.85 : 0;
+            audioSystem.updateEngineAndTireSound(rpmNorm, true, currentVehicleType, exType, driveState.isNitroActive, driftIntensity);
+
+            drawLiveMinimap();
         }
 
         function setupInputListeners() {
@@ -2722,6 +3031,7 @@
                 if (k === 'a' || e.key === 'ArrowLeft') keys.a = true;
                 if (k === 'd' || e.key === 'ArrowRight') keys.d = true;
                 if (e.code === 'Space') keys.space = true;
+                if (e.key === 'Shift') keys.shift = true;
             });
             window.addEventListener('keyup', e => {
                 const k = e.key.toLowerCase();
@@ -2730,14 +3040,15 @@
                 if (k === 'a' || e.key === 'ArrowLeft') keys.a = false;
                 if (k === 'd' || e.key === 'ArrowRight') keys.d = false;
                 if (e.code === 'Space') keys.space = false;
+                if (e.key === 'Shift') keys.shift = false;
             });
 
             const bindTouch = (id, key) => {
                 const el = document.getElementById(id);
                 if (!el) return;
-                el.addEventListener('touchstart', e => { e.preventDefault(); audioSystem.init(); keys[key] = true; });
+                el.addEventListener('touchstart', e => { e.preventDefault(); audioSystem.initContext(); keys[key] = true; });
                 el.addEventListener('touchend', e => { e.preventDefault(); keys[key] = false; });
-                el.addEventListener('mousedown', () => { audioSystem.init(); keys[key] = true; });
+                el.addEventListener('mousedown', () => { audioSystem.initContext(); keys[key] = true; });
                 el.addEventListener('mouseup', () => { keys[key] = false; });
                 el.addEventListener('mouseleave', () => { keys[key] = false; });
             };
@@ -2745,10 +3056,9 @@
             bindTouch('touch-right', 'd');
             bindTouch('touch-gas', 'w');
             bindTouch('touch-brake', 's');
-            bindTouch('touch-nitro', 'space');
+            bindTouch('touch-nitro', 'shift');
         }
 
-        // Modal Controls
         function openInfoModal(tab = 'changelog') {
             audioSystem.playClick(700);
             document.getElementById('info-modal').classList.remove('hidden');
@@ -2769,13 +3079,13 @@
             if (tab === 'changelog') {
                 cLog.classList.remove('hidden');
                 cRoad.classList.add('hidden');
-                bLog.className = 'px-4 py-2.5 text-xs font-display font-bold border-b-2 border-[#c82333] text-[#c82333]';
-                bRoad.className = 'px-4 py-2.5 text-xs font-display font-bold border-b-2 border-transparent text-stone-500 hover:text-[#16181d]';
+                bLog.className = 'px-4 py-2.5 text-xs font-bold border-b-2 border-[#d9381e] text-[#d9381e]';
+                bRoad.className = 'px-4 py-2.5 text-xs font-bold border-b-2 border-transparent text-stone-500 hover:text-[#14171c]';
             } else {
                 cRoad.classList.remove('hidden');
                 cLog.classList.add('hidden');
-                bRoad.className = 'px-4 py-2.5 text-xs font-display font-bold border-b-2 border-[#c82333] text-[#c82333]';
-                bLog.className = 'px-4 py-2.5 text-xs font-display font-bold border-b-2 border-transparent text-stone-500 hover:text-[#16181d]';
+                bRoad.className = 'px-4 py-2.5 text-xs font-bold border-b-2 border-[#d9381e] text-[#d9381e]';
+                bLog.className = 'px-4 py-2.5 text-xs font-bold border-b-2 border-transparent text-stone-500 hover:text-[#14171c]';
             }
         }
 
@@ -2795,7 +3105,7 @@
         }
 
         // ============================================================================
-        // 10. MAIN ANIMATION LOOP
+        // 9. MAIN ANIMATION LOOP
         // ============================================================================
         const clock = new THREE.Clock();
 
@@ -2803,6 +3113,8 @@
             requestAnimationFrame(animate);
             const dt = Math.min(clock.getDelta(), 0.05);
             const elapsed = clock.getElapsedTime();
+
+            drawRadioVisualizer(elapsed);
 
             if (appState === 'loading' || appState === 'menu') {
                 const camRadius = 5.1;
@@ -2818,13 +3130,13 @@
                 if (isGarageRevving) {
                     garageRevRpm = Math.min(1, garageRevRpm + 2.4 * dt);
                     const exType = vehicleConfigs[currentVehicleType].exhaust;
-                    audioSystem.updateEngineSound(garageRevRpm, true, currentVehicleType, exType, true);
+                    audioSystem.updateEngineAndTireSound(garageRevRpm, true, currentVehicleType, exType, true, 0);
                     const flames = currentVehicleType === 'car' ? carFlameMeshes : bikeFlameMeshes;
                     flames.forEach(f => { f.scale.y = 0.7 + Math.random() * 0.7; });
                 } else if (garageRevRpm > 0) {
                     garageRevRpm = Math.max(0, garageRevRpm - 3.0 * dt);
                     const exType = vehicleConfigs[currentVehicleType].exhaust;
-                    audioSystem.updateEngineSound(garageRevRpm, garageRevRpm > 0.02, currentVehicleType, exType, false);
+                    audioSystem.updateEngineAndTireSound(garageRevRpm, garageRevRpm > 0.02, currentVehicleType, exType, false, 0);
                 }
 
                 const rpmVal = Math.round(900 + garageRevRpm * 8100);
@@ -2837,9 +3149,8 @@
                     drawDynoChart(dynoProgress);
 
                     const exType = vehicleConfigs[currentVehicleType].exhaust;
-                    audioSystem.updateEngineSound(dynoProgress, true, currentVehicleType, exType, dynoProgress > 0.8);
+                    audioSystem.updateEngineAndTireSound(dynoProgress, true, currentVehicleType, exType, dynoProgress > 0.8, 0);
 
-                    // Putar Roda & Roller Dyno
                     dynoRollers.forEach(r => r.rotation.x += 28 * dynoProgress * dt);
                     if (currentVehicleType === 'car') {
                         carWheels.forEach(w => w.rotation.x += 24 * dynoProgress * dt);
@@ -2849,16 +3160,16 @@
 
                     if (dynoProgress >= 1) {
                         isDynoPulling = false;
-                        audioSystem.playBackfire();
-                        audioSystem.updateEngineSound(0, false, currentVehicleType, exType, false);
+                        audioSystem.playTurboFlutterAndPop();
+                        audioSystem.updateEngineAndTireSound(0, false, currentVehicleType, exType, false, 0);
                         const badge = document.getElementById('dyno-status-badge');
                         badge.innerText = 'SELESAI';
-                        badge.className = 'px-2 py-0.5 rounded bg-[#16181d] text-[10px] font-bold text-white';
+                        badge.className = 'px-2 py-0.5 rounded bg-[#14171c] text-[10px] font-bold text-white';
                         showToast('📊 Dyno Pull 0–9.000 RPM selesai!');
                     }
                 }
             } else if (appState === 'drive') {
-                updateDrivingPhysics(dt);
+                updateOpenWorldPhysics(dt);
             }
 
             renderer.render(scene, camera);
